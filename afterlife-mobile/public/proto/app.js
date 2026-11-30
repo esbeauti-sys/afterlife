@@ -1113,37 +1113,39 @@ document.querySelectorAll('span.i-mail').forEach(m=>{m.style.cursor='pointer';m.
 
 
 /* ===== 새 반려동물 캐릭터 (피그마 벡터 키트 기반) ===== */
-const PMETA=[[241,247],[166,169],[177,236],[212,167],[180,206],[157,178],[178,258],[178,215],[186,221],[218,193],[177,255],[196,156],[224,250],[160,223],[160,230],[170,235],[176,241]];
-const BREEDS=[['dog','골든 리트리버',0],['dog','웰시코기',1],['dog','푸들',2],['dog','닥스훈트',3],['dog','시바 · 진돗개',4],['dog','프렌치 불독',5],['dog','래브라도',6],['dog','코커 스패니얼',7],['dog','슈나우저',8],['dog','포메라니안',9],['dog','셔틀랜드 쉽독',10],['dog','시츄',11],['cat','페르시안',12],['cat','코리안 숏헤어',13],['cat','스코티시 폴드',14],['cat','데본렉스',15],['cat','아메리칸 숏헤어',16]];
+const PMETA=[[241,247],[166,169],[177,236],[212,167],[180,206],[157,178],[178,258],[178,215],[186,221],[218,193],[177,255],[196,156],[224,250],[160,223],[160,230],[170,235],[176,241],[212,147],[238,141],[147,123],[186,148],[141,150],[205,175],[152,160]];
+const BREEDS=[['dog','골든 리트리버',0],['dog','웰시코기',1],['dog','푸들',2],['dog','닥스훈트',3],['dog','시바 · 진돗개',4],['dog','프렌치 불독',5],['dog','래브라도',6],['dog','코커 스패니얼',7],['dog','슈나우저',8],['dog','포메라니안',9],['dog','셔틀랜드 쉽독',10],['dog','시츄',11],['cat','페르시안',12],['cat','코리안 숏헤어',13],['cat','스코티시 폴드',14],['cat','데본렉스',15],['cat','아메리칸 숏헤어',16],['etc','거북이',17],['etc','도마뱀',18],['etc','햄스터',19],['etc','고슴도치',20],['etc','앵무새',21],['etc','뱀',22],['etc','토끼',23]];
 const PCOL=[['#FEEEDF','크림'],['#FEE3C2','버터'],['#FED0A8','살구'],['#EED2C2','베이지'],['#D6ACA1','코코아'],['#C7B8BB','그레이'],['#8A8A8A','차콜']];
 const PPAT=[['none','없음'],['spot','점박이'],['back','등무늬'],['chest','가슴무늬']];
 const PPC=['#FED0A8','#E5B6A4','#B98B78','#FFF8EF','#6E6464'];
 const PACC2=[[-1,'없음'],[0,'뼈다귀'],[1,'고깔모자'],[2,'노란 모자'],[3,'리본'],[4,'물고기'],[5,'공']];
 function petL(o){ const b=o.br|0, m=PMETA[b]||[200,200], u=k=>`url(/img/pet2/${b}_${k}.png)`;
+  if(b>=17) return `<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}"><em style="--m:${u(o.eye?'o':'c')}"></em></span>`;
   let h=`<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}"><i style="--m:${u('mask')};--c:${o.col||'#FEEEDF'}"></i>`;
   if(o.pat&&o.pat!=='none') h+=`<i style="--m:${u(o.pat)};--c:${o.pc||'#E5B6A4'}"></i>`;
-  h+=`<i style="--m:${u('line')};--c:#5A3A3A"></i>`;
+  h+=`<i style="--m:${u(o.eye?'lineo':'line')};--c:#5A3A3A"></i>`;
   if(o.acc2>=0) h+=`<em style="--m:${u('a'+o.acc2)}"></em>`;
   return h+'</span>'; }
 const _render2=render; render=function(o,id){ if(o&&o.br!==undefined) return petL(o); return _render2(o,id); };
 function breedFor(type,breed){ const q=(breed||'').replace(/\s/g,''); if(q){ const hit=BREEDS.find(x=>x[1].replace(/\s/g,'').split('·').some(t=>t.includes(q)||q.includes(t))); if(hit) return hit[2]; }
-  return type==='cat'?13:1; }
-regDog=function(){ if(REG.dog&&REG.dog.br!==undefined) return REG.dog; return {br:breedFor(REG.type,REG.breed),col:REG.type==='cat'?'#FEE3C2':'#FED0A8',pat:'none',pc:'#E5B6A4',acc2:-1}; };
+  if(type==='etc') return 23; return type==='cat'?13:1; }
+regDog=function(){ if(REG.dog&&REG.dog.br!==undefined) return REG.dog; return {br:breedFor(REG.type,REG.type==='etc'?(REG.etc||REG.breed):REG.breed),col:REG.type==='cat'?'#FEE3C2':'#FED0A8',pat:'none',pc:'#E5B6A4',acc2:-1}; };
 let CZT='br', CZ_PET=null;
 drawCustom=function(){ if(!D||D.br===undefined) D={br:1,col:'#FED0A8',pat:'none',pc:'#E5B6A4',acc2:-1};
   $('cPreview').innerHTML=petL(D);
-  const T=[['br','품종'],['col','털 색'],['pat','무늬'],['acc','소품']];
+  const X=D.br>=17; const T=X?[['br','동물'],['eye','눈']]:[['br','품종'],['eye','눈'],['col','털 색'],['pat','무늬'],['acc','소품']]; if(!T.find(t=>t[0]===CZT)) CZT='br';
   $('tabs').innerHTML=T.map(([k,n])=>`<button class="tab${CZT===k?' on':''}" data-tab="${k}">${n}</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{CZT=b.dataset.tab;drawCustom();$('panel').scrollTop=0;});
   const p=$('panel'); p.innerHTML='';
   const grid=(items,isOn,mk,set)=>{ const g=div('cz-g'); items.forEach(it=>{ const t=document.createElement('button'); t.className='cz-t'+(isOn(it)?' on':''); t.innerHTML=petL(mk(it))+`<span>${it[1]}</span>`; t.onclick=()=>{ set(it); drawCustom(); }; g.appendChild(t); }); p.appendChild(g); };
   const sw=(title,arr,k)=>{ h3(p,title); const w=div('cz-sw'); arr.forEach(c=>{ const b=document.createElement('button'); b.style.background=c; b.className=D[k]===c?'on':''; b.onclick=()=>{D[k]=c;drawCustom();}; w.appendChild(b); }); p.appendChild(w); };
-  if(CZT==='br'){ [['dog','강아지'],['cat','고양이']].forEach(([t,n])=>{ h3(p,n); grid(BREEDS.filter(x=>x[0]===t),it=>D.br===it[2],it=>Object.assign({},D,{br:it[2],acc2:-1}),it=>{D.br=it[2];}); }); }
+  if(CZT==='eye'){ grid([[0,'감은 눈'],[1,'뜬 눈']],it=>(D.eye|0)===it[0],it=>Object.assign({},D,{eye:it[0]}),it=>{D.eye=it[0];}); }
+  if(CZT==='br'){ [['dog','강아지'],['cat','고양이'],['etc','다른 친구']].forEach(([t,n])=>{ h3(p,n); grid(BREEDS.filter(x=>x[0]===t),it=>D.br===it[2],it=>Object.assign({},D,{br:it[2],acc2:-1}),it=>{D.br=it[2];}); }); }
   if(CZT==='col'){ h3(p,'우리 아이 털 색에 가깝게 골라 보세요'); grid(PCOL,it=>D.col===it[0],it=>Object.assign({},D,{col:it[0]}),it=>{D.col=it[0];}); }
   if(CZT==='pat'){ grid(PPAT,it=>(D.pat||'none')===it[0],it=>Object.assign({},D,{pat:it[0]}),it=>{D.pat=it[0];}); if(D.pat&&D.pat!=='none') sw('무늬 색',PPC,'pc'); }
   if(CZT==='acc'){ grid(PACC2,it=>(D.acc2??-1)===it[0],it=>Object.assign({},D,{acc2:it[0]}),it=>{D.acc2=it[0];}); }
 };
-$('dice').onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; D={br:D&&D.br!==undefined&&Math.random()<.5?D.br:r(BREEDS)[2],col:r(PCOL)[0],pat:r(PPAT)[0],pc:r(PPC),acc2:r(PACC2)[0]}; drawCustom(); };
+$('dice').onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; D={br:D&&D.br!==undefined&&Math.random()<.5?D.br:r(BREEDS)[2],col:r(PCOL)[0],pat:r(PPAT)[0],pc:r(PPC),acc2:r(PACC2)[0],eye:Math.random()<.5?1:0}; drawCustom(); };
 { const od=$('charDone').onclick; $('charDone').onclick=()=>{ if(CZ_PET){ CZ_PET.dog=JSON.parse(JSON.stringify(D)); CZ_PET=null; back(); setTimeout(()=>{ drawPets(); drawSt(); },60); toast('모습을 바꿨어요'); return; } od(); }; }
 function openCZ(pet){ CZ_PET=pet; D=pet.dog&&pet.dog.br!==undefined?JSON.parse(JSON.stringify(pet.dog)):regDogFor(pet); CZT='br'; drawCustom(); go('custom'); }
 function regDogFor(p){ return {br:breedFor(p.type,p.breed),col:'#FED0A8',pat:'none',pc:'#E5B6A4',acc2:-1}; }
