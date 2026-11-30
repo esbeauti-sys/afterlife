@@ -198,10 +198,9 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 /* ---------- login ---------- */
 let lgT=null;
 function lgNext(){ clearTimeout(lgT); if(NAV[NAV.length-1]!=='login') return; S.guardian=null; setWelcome(); go('gallery'); }
-new MutationObserver(()=>{ if($('login').classList.contains('on')&&NAV[NAV.length-1]==='login'){ clearTimeout(lgT); lgT=setTimeout(lgNext,3600); } }).observe($('login'),{attributes:true,attributeFilter:['class']});
-$('login').addEventListener('click',()=>{ if(NAV[NAV.length-1]==='login') lgNext(); });
+
 function setWelcome(){
-  $('welcome').innerHTML = S.guardian ? `환영해요, <span class="name-hl"></span> 보호자님.` : '환영해요, 보호자님.';
+  $('welcome').innerHTML = S.addMode ? '' : '환영합니다. 보호자님.';
   if(S.guardian) $('welcome').querySelector('.name-hl').textContent=S.guardian;
 }
 
@@ -1222,17 +1221,18 @@ setTimeout(()=>{ try{ buildTabbars(); }catch(e){} },0);
   const SP={type:'spring',stiffness:420,damping:42,mass:1}, red=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clr=(...els)=>els.forEach(e=>{ if(!e) return; e.style.transition=''; e.style.transform=''; e.style.opacity=''; e.style.zIndex=''; e.style.boxShadow=''; });
   const lock=(...els)=>els.forEach(e=>{ if(e) e.style.transition='none'; });
-  const _go=go; go=function(id){ const cur=NAV[NAV.length-1]; if(red||cur===id||id==='login') return _go(id); const a=$(cur), b=$(id);
+  let gen=0; const sweep=window.__sweep=()=>{ const g=++gen; setTimeout(()=>{ if(g===gen) document.querySelectorAll('.screen').forEach(e=>clr(e)); },800); };
+  const _go=go; go=function(id){ sweep(); const cur=NAV[NAV.length-1]; if(red||cur===id||id==='login') return _go(id); const a=$(cur), b=$(id);
     lock(a,b); _go(id); if(!b.classList.contains('on')){ clr(a,b); return; }
     b.style.zIndex=6; b.style.boxShadow='-12px 0 30px rgba(74,66,60,.12)';
     M.animate(b,{transform:['translateX(100%)','translateX(0%)'],opacity:[1,1]},SP).then(()=>clr(b));
     M.animate(a,{transform:['translateX(0%)','translateX(-28%)'],opacity:[1,.0]},{...SP,opacity:{duration:.35}}).then(()=>clr(a)); };
-  const _back=back; back=function(){ if(red||NAV.length<2) return _back(); const cur=$(NAV[NAV.length-1]), prev=$(NAV[NAV.length-2]);
+  const _back=back; back=function(){ sweep(); if(red||NAV.length<2) return _back(); const cur=$(NAV[NAV.length-1]), prev=$(NAV[NAV.length-2]);
     lock(cur,prev); _back(); if(cur.classList.contains('on')){ clr(cur,prev); return; }
     cur.style.zIndex=6; cur.style.boxShadow='-12px 0 30px rgba(74,66,60,.12)';
     M.animate(cur,{transform:['translateX(0%)','translateX(100%)'],opacity:[1,1]},SP).then(()=>{ clr(cur); cur.style.transition='none'; requestAnimationFrame(()=>cur.style.transition=''); });
     M.animate(prev,{transform:['translateX(-28%)','translateX(0%)'],opacity:[.4,1]},SP).then(()=>clr(prev)); };
-  const _show=showOnly; showOnly=function(id){ _show(id); if(red) return; const t=$(id); M.animate(t,{transform:['translateY(10px) scale(.985)','translateY(0) scale(1)']},{type:'spring',stiffness:360,damping:34}).then(()=>{t.style.transform='';}); };
+  const _show=showOnly; showOnly=function(id){ sweep(); _show(id); if(red) return; const t=$(id); M.animate(t,{transform:['translateY(10px) scale(.985)','translateY(0) scale(1)']},{type:'spring',stiffness:360,damping:34}).then(()=>{t.style.transform='';}); };
   // 버튼 눌림
   document.addEventListener('pointerdown',e=>{ const b=e.target.closest('button,.btn,label.btn,.tab,.cz-t,.em-b'); if(!b||red) return;
     M.animate(b,{scale:.96},{duration:.12}); const up=()=>{ M.animate(b,{scale:1},{type:'spring',stiffness:600,damping:18}); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); };
@@ -1243,3 +1243,191 @@ setTimeout(()=>{ try{ buildTabbars(); }catch(e){} },0);
   const _dc=drawCustom; drawCustom=function(){ const keep=$('panel').scrollTop; _dc(); $('panel').scrollTop=keep; };
   const _oe=openEmoDt; openEmoDt=function(){ _oe(); pop('#emDays i img'); };
 })();
+
+/* ===================== Full Flow (Figma 33:*) ===================== */
+const BKS='<svg viewBox="0 0 12 18"><path d="M10 2 3 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MLB={sun:'평온해요',rain:'무기력해요',cloud:'무덤덤해요',moon:'그리워요'};
+const TODAY=()=>ymd(new Date());
+S.weather=S.weather||{}; S.journal=S.journal||{}; S.noti=S.noti||{mood:true,day:true,mem:true};
+const kd=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const kLabel=k=>{ const d=kd(k); return `${d.getMonth()+1}월 ${d.getDate()}일의 마음`; };
+let PGN=0;
+/* spec: {title, sub, icon, html, body(el), primary:[label,fn,disabled?], second:[label,fn], link:[label,fn], tab:true, onBack, cls} */
+function page(spec){ const id='pg'+(++PGN); const sec=document.createElement('section'); sec.className='screen pg'+(spec.tab?' has-tab':'')+(spec.cls?' '+spec.cls:''); sec.id=id;
+  sec.innerHTML=`<button class="back pg-back">${BKS}뒤로가기</button><div class="scroll pg-body">${spec.title?`<h1 class="pg-t"></h1>`:''}${spec.icon?`<img class="pg-ic" src="${spec.icon}" alt="">`:''}${spec.label?`<p class="pg-lb"></p>`:''}${spec.sub?`<p class="pg-s"></p>`:''}<div class="pg-x">${spec.html||''}</div></div><div class="pg-foot"></div>${spec.tab?'<nav class="tabbar"></nav>':''}`;
+  if(spec.title) sec.querySelector('.pg-t').textContent=spec.title;
+  if(spec.label) sec.querySelector('.pg-lb').textContent=spec.label;
+  if(spec.sub) sec.querySelector('.pg-s').textContent=spec.sub;
+  const f=sec.querySelector('.pg-foot');
+  const mk=(cls,[l,fn,dis])=>{ const b=document.createElement('button'); b.className=cls; b.textContent=l; if(dis) b.disabled=true; b.onclick=fn; f.appendChild(b); return b; };
+  if(spec.second) sec._s=mk('btn sec',spec.second);
+  if(spec.primary) sec._p=mk('btn',spec.primary);
+  if(spec.link) sec._l=mk('link',spec.link);
+  if(!spec.primary&&!spec.second&&!spec.link) f.remove();
+  sec.querySelector('.pg-back').onclick=()=>spec.onBack?spec.onBack():back();
+  $('island').parentNode.appendChild(sec);
+  if(spec.body) spec.body(sec.querySelector('.pg-x'),sec);
+  if(spec.tab) try{ buildTabbars(); }catch(e){}
+  go(id); return sec; }
+function popTo(id){ while(NAV.length>1&&NAV[NAV.length-1]!==id) back(); }
+function popAll(){ const kill=[...document.querySelectorAll('.screen.pg')]; setTimeout(()=>kill.forEach(e=>{ if(!e.classList.contains('on')) e.remove(); }),700); }
+// 지나간 페이지 정리
+{ const ob=back; back=function(){ const cur=$(NAV[NAV.length-1]); ob(); if(cur&&cur.classList.contains('pg')) setTimeout(()=>{ if(!cur.classList.contains('on')) cur.remove(); },700); }; }
+{ const ot=tabGo; tabGo=function(k){ if(S.guest&&k!=='isle'){ guestGate(); return; } ot(k); popAll(); }; }
+{ const oi=toIsland; toIsland=function(np,nm){ popAll(); window.__sweep&&window.__sweep(); oi(np, nm||S.promptDay===TODAY()); islSay(); }; }
+
+/* ---------- 02 로그인 · 게스트 ---------- */
+$('gLogin').onclick=()=>{ S.authed=true; S.guest=false; S.guardian=null; setWelcome(); go('gallery'); toast('Google 계정으로 로그인했어요'); };
+$('gGuest').onclick=()=>enterGuest();
+function enterGuest(){ S.guest=true; if(!S.pets.length){ S.pets.push({name:'연탄이',type:'dog',breed:'믹스견',photos:[],rep:0,met:new Date(2020,4,8),where:'with',star:null,dog:{br:7,col:'#8A8A8A',pat:'chest',pc:'#FFF8EF',acc2:-1,eye:1},code:'AL-97ZP',demo:true}); }
+  S.promptDay=TODAY(); toIsland(null,true); setTimeout(()=>{ const b=document.createElement('div'); b.className='guest-bn'; b.id='guestBn'; b.textContent='예시 섬에 오신 걸 환영해요'; $('island').appendChild(b); },300); }
+function guestGate(){ page({title:'함께 기억하려면',sub:'둘러보기에서는 예시 섬을 볼 수 있어요.\n내 아이를 등록하거나 기록을 남기려면 로그인해 주세요.',
+  primary:['Google로 시작하기',()=>{ S.guest=false; S.authed=true; S.pets=S.pets.filter(p=>!p.demo); $('guestBn')?.remove(); document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on','left')); NAV=['gallery']; $('gallery').classList.add('on'); setWelcome(); popAll(); }],
+  link:['계속 둘러보기',()=>back()]}); }
+document.addEventListener('click',e=>{ if(!S.guest) return; const t=e.target.closest('#mail,.add-pill,#isles .pet,.pet-tag'); if(t){ e.stopPropagation(); e.preventDefault(); guestGate(); } },true);
+
+/* ---------- 03/04 사진 ---------- */
+$('picker').addEventListener('cancel',()=>{ page({title:'선택한 사진이 없어요',sub:'지금 사진이 없어도 괜찮아요.\n저장소에서 언제든 추가할 수 있어요.',primary:['사진 선택하기',()=>{ back(); setTimeout(()=>$('picker').click(),350); }],link:['사진 없이 계속하기',()=>{ back(); setTimeout(()=>openReg(),300); }]}); });
+$('skipMemo').onclick=()=>emptyHome();
+function emptyHome(){ page({title:'함께할 아이를 기다려요',sub:'아이를 등록하면 이 섬에\n우리의 이야기가 시작돼요.',icon:'/img/dachs.png',tab:true,primary:['우리 아이 등록하기',()=>openReg()]}); }
+function photoAccess(){ page({title:'사진 접근이 필요해요',sub:'원하는 사진만 선택해서 가져올 수 있어요.\n사진 접근을 허용하지 않아도 아이 등록은 계속할 수 있어요.',
+  html:'<div class="info"><b>사진 접근 허용</b><small>기기의 사진 접근 설정에서 변경할 수 있어요.</small></div>',
+  primary:['사진 선택 다시 시도',()=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.multiple=true; i.onchange=()=>{ const u=[...i.files].map(f=>URL.createObjectURL(f)); if(u.length){ S.photos=S.photos.concat(u); toast(`사진 ${u.length}장을 불러왔어요`); } }; i.click(); }],
+  link:['사진 없이 계속하기',()=>back()]}); }
+
+/* ---------- 아이 등록 4단계 ---------- */
+{ const od=drawReg; drawReg=function(){ od(); $('rgStep').textContent=`${{1:1,2:2,4:4,5:4}[RS]||1} / 4`; $('rgStarBox').hidden=true;
+    if(RS===1) $('rgNext').textContent='다음 단계'; if(RS===4) $('rgNext').textContent='우리 아이를 섬에 데려가기'; } }
+{ const on=$('rgNext').onclick; $('rgNext').onclick=()=>{
+    if(RS===2){ document.activeElement.blur&&document.activeElement.blur(); setTimeout(()=>{ REG.met=readYMD('rgMet'); if(REG._edit){ RS=4; drawReg(); return; } charStep(); },30); return; }
+    if(RS===4&&!REG._edit&&REG.where==='star'){ starDay(); return; }
+    if(RS===4&&!REG._edit){ REG.star=null; REG.dog=regDog(); RS=5; drawReg(); return; }
+    on(); }; }
+{ const ol=$('rgLater').onclick; $('rgLater').onclick=()=>{ if(RS===2&&!REG._edit){ REG.met=null; charStep(); return; } ol(); }; }
+{ const ob=$('rgBack').onclick; $('rgBack').onclick=()=>{ if(RS===4&&!REG._edit){ charStep(); return; } ob(); }; }
+function charStep(){ D=JSON.parse(JSON.stringify(regDog())); CZT='br'; REG._step3=true; drawCustom(); $('custom').classList.add('step3'); $('custom').querySelector('.c-top h2').textContent='아이 캐릭터 꾸미기'; $('charDone').textContent='다음 단계'; go('custom'); }
+{ const oc=$('charDone').onclick; $('charDone').onclick=()=>{ if(REG&&REG._step3){ REG._step3=false; REG.dog=JSON.parse(JSON.stringify(D)); $('custom').classList.remove('step3'); $('custom').querySelector('.c-top h2').textContent='캐릭터 만들기'; $('charDone').textContent='이대로 할게요'; back(); RS=4; drawReg(); return; } oc(); }; }
+function starDay(){ const pg=page({title:'별이 된 날',sub:'정확한 날짜가 기억나지 않아도 괜찮아요.',html:'<label class="f-lb">날짜 · 선택</label><div class="ymd" id="sdYmd"></div><p class="pg-s" style="margin-top:14px">함께한 추억을 떠올리는 데 사용해요.\n알림은 설정에서 바꿀 수 있어요.</p>',
+  body:()=>drawYMD('sdYmd',REG.star&&REG.star.date),
+  primary:['섬에 데려가기',()=>{ REG.star={on:true,date:readYMD('sdYmd'),letter:'',vis:'me'}; fin(); }], link:['날짜 없이 계속하기',()=>{ REG.star={on:true,date:null,letter:'',vis:'me'}; fin(); }]});
+  const fin=()=>{ REG.dog=regDog(); back(); RS=5; drawReg(); }; }
+
+/* ---------- 09 오늘의 마음 · M1 ---------- */
+{ const om=openMood; openMood=function(){ $('moodQ').textContent=kLabel(TODAY()); S.promptDay=TODAY(); om(); const cur=S.weather[TODAY()]; if(cur){ setTimeout(()=>document.querySelector(`.mc[data-m="${cur}"]`)?.click(),520); } }; }
+$('moodSave').onclick=()=>{ if(!MOOD) return; const m=MOOD; S.weather[TODAY()]=m; S.moods.push({m,d:new Date()}); $('island').classList.remove('m-sun','m-rain','m-cloud','m-moon'); $('island').classList.add('m-'+m); setBg(m); PREV_MOOD=m; AI_CACHE=null;
+  $('mood').classList.remove('on'); $('moodDim').classList.remove('on');
+  setTimeout(()=>page({title:'오늘의 날씨를 남겼어요',icon:MIMG[m],label:MLB[m],sub:'오늘의 기록이 달력에 담겼어요.\n글을 더 남기고 싶다면\n감정 기록에서 이어 쓸 수 있어요.',
+    primary:['나의 섬으로 가기',()=>back()], link:['글도 남기기',()=>{ back(); setTimeout(()=>{ tabGo('emo'); setTimeout(()=>writeJ(TODAY()),450); },350); }]}),260); };
+
+/* ---------- 10 나의 섬 말풍선 ---------- */
+function islSay(){ const p=S.pets[0], el=$('islSay'); if(!el) return; if(!p){ el.classList.remove('on'); return; }
+  const L=p.star&&p.star.on?['오늘도 나 보러 와 줬구나 ?','여기서 잘 지내고 있어 !','보고 싶었어 ?']:['언니 나 보러 온거야 ?','오늘은 뭐 하고 놀까 ?','같이 산책 갈래 ?'];
+  el.textContent=L[Math.floor(Math.random()*L.length)]; el.classList.remove('on'); setTimeout(()=>el.classList.add('on'),600); }
+
+/* ---------- S1 설정 ---------- */
+{ const ods=drawSt; drawSt=function(){ if(SM!=='home') return ods(); $('settings').classList.remove('editing'); document.getElementById('stCnt')?.remove(); const b=$('stBody');
+    b.innerHTML='<h1 class="pg-t">설정</h1>'+[['me','내 프로필','이름과 나의 캐릭터'],['pets','아이 관리','아이 정보 · 캐릭터 · 공동 보호자'],['inv','공동 보호자 초대받기','초대 코드로 함께 기억하기'],['ph','사진 접근 권한','사진 선택 범위 관리'],['noti','알림 설정','마음 기록과 기념일 알림'],['acc','계정','로그인 계정 · 로그아웃']]
+      .map(([k,t,d])=>`<button class="menu-row" data-k="${k}"><span><b>${t}</b><small>${d}</small></span><i class="chev">›</i></button>`).join('')+'<div style="height:120px"></div>';
+    b.querySelectorAll('.menu-row').forEach(r=>r.onclick=()=>({me:myProfile,pets:()=>{ SM='list'; drawSt(); },inv:inviteIn,ph:photoAccess,noti:notiSet,acc:account})[r.dataset.k]()); b.scrollTop=0; }; }
+function myProfile(){ page({title:'내 프로필',html:`<label class="f-lb" for="hpNick">닉네임</label><input class="f-in" id="hpNick" maxlength="20" value="${esc(S.me.name||'')}" placeholder="예: 연탄이 보호자"><div class="f-err" id="hpErr"></div><button class="btn sec" id="hpChar" style="margin-top:4px">캐릭터 꾸미기</button>`,
+  body:x=>{ x.querySelector('#hpChar').onclick=()=>{ openProfile(); go('profile'); }; },
+  primary:['프로필 저장',()=>{ const v=$('hpNick').value.trim(); if(!v){ $('hpNick').classList.add('err'); $('hpErr').textContent='닉네임을 입력해 주세요.'; return; } S.me.name=v; toast('프로필을 저장했어요'); back(); }]}); }
+function notiSet(){ const st=Object.assign({},S.noti); page({title:'알림 설정',html:[['mood','오늘의 마음 기록','하루 한 번, 마음의 날씨를 남겨요.'],['day','함께한 날 알림','처음 만난 날과 기념일을 알려드려요.'],['mem','추억을 떠올리는 알림','함께한 사진을 천천히 꺼내 봐요.']].map(([k,t,d])=>`<div class="tg-row"><span><b>${t}</b><small>${d}</small></span><button class="tgl${st[k]?' on':''}" role="switch" aria-checked="${!!st[k]}" aria-label="${t}" data-k="${k}"></button></div>`).join('')+'<p class="pg-s" style="margin-top:18px">알림을 끄더라도 감정 기록 탭에서\n언제든 글을 남길 수 있어요.</p>',
+  body:x=>x.querySelectorAll('.tgl').forEach(t=>t.onclick=()=>{ st[t.dataset.k]=!st[t.dataset.k]; t.classList.toggle('on',st[t.dataset.k]); t.setAttribute('aria-checked',st[t.dataset.k]); }),
+  primary:['설정 저장하기',()=>{ S.noti=st; back(); setTimeout(()=>page({title:'알림 설정을 저장했어요',sub:'마음 기록과 추억 알림은\n설정에서 언제든 바꿀 수 있어요.',primary:['설정으로 돌아가기',()=>back()]}),320); }]}); }
+function account(){ page({title:'계정',html:'<div class="info"><b>로그인되어 있어요</b><small>Google 계정으로 연결된 보호자예요.</small></div><p class="pg-s">로그아웃해도 저장한 추억과 기록은 계정에 남아 있어요.</p>',
+  second:['로그아웃',()=>{ S.authed=false; popAll(); document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on','left')); NAV=['splash']; $('splash').classList.add('on'); setTimeout(()=>go('login'),200); toast('로그아웃했어요'); }], link:['돌아가기',()=>back()]}); }
+/* 공동 보호자 */
+function inviteIn(){ page({title:'공동 보호자로 함께하기',sub:'초대받은 아이의 코드를 입력해 주세요.',html:'<label class="f-lb" for="ivCode">아이 초대 코드</label><input class="f-in" id="ivCode" maxlength="8" placeholder="예: AL-97ZP" autocapitalize="characters" autocomplete="off"><div class="f-err" id="ivErr"></div><p class="pg-s" style="margin-top:10px">아이 정보·사진·추억을 함께 관리해요.\n개인 감정 기록은 공유되지 않아요.</p>',
+  primary:['초대 확인하기',()=>{ const c=$('ivCode').value.trim().toUpperCase().replace(/\s/g,''); if(!/^AL-[A-Z0-9]{4}$/.test(c)||S.pets.some(p=>p.code===c)){ invalid(c); return; } invitePreview(c); }], link:['취소하기',()=>back()]}); }
+function invalid(c){ page({title:'코드를 확인해 주세요',html:`<label class="f-lb">아이 초대 코드</label><div class="info" style="font-size:16px">${esc(c||'—')}</div><p class="f-err" style="text-align:center">${S.pets.some(p=>p.code===c)?'이미 함께하고 있는 아이의 코드예요.':'사용할 수 없는 코드예요. 초대한 보호자에게 새 코드를 받아 주세요.'}</p>`,primary:['다시 입력하기',()=>back()],link:['취소하기',()=>{ back(); setTimeout(back,320); }]}); }
+function invitePreview(c){ const nm=c==='AL-BORI'?'보리':'함께 기억할 아이'; page({title:`${nm}${JS.eul(nm)} 함께 기억해요`,html:`<div class="info"><b>${esc(nm)}</b><small>공동 보호자로 초대받았어요.</small></div><p class="pg-lb" style="margin:14px 0 4px">함께 관리하는 것</p><p class="pg-s">아이 정보 · 사진 · 추억 앨범</p><p class="pg-lb" style="margin:4px 0 4px">나에게만 보이는 것</p><p class="pg-s">마음의 날씨 · 개인 감정 글</p>`,
+  primary:['함께 보호하기',()=>{ const pet={name:nm,type:'dog',breed:'말티즈',photos:[],rep:0,met:null,where:'with',star:null,dog:{br:7,col:'#FEEEDF',pat:'none',acc2:-1,eye:1},code:c,shared:true,memo:''}; S.pets.push(pet); coGuard(pet,true); }], link:['참여하지 않을게요',()=>{ back(); setTimeout(back,320); }]}); }
+function coGuard(p,joined){ page({title:`${p.name}의 공동 보호자`,html:`<div class="info"><b>${p.shared?'아이를 등록한 보호자':'나'}</b><small>${p.shared?'처음 이 섬을 만든 보호자':'아이를 등록한 보호자'}</small></div><div class="info"><b>공동 보호자 ${p.shared?1:(p.co||0)}명</b><small>아이 정보·사진·추억을 함께 관리</small></div><label class="f-lb">초대 코드</label><div class="info" style="font-size:16px">${esc(p.code||(p.code=newCode()))}</div><p class="pg-s">개인 감정 기록은 각 보호자에게만 보여요.</p>`,
+  primary:['초대 코드 공유하기',()=>shareCode(p)], link:['아이 관리로 돌아가기',()=>{ if(joined){ popAll(); SM='list'; tabGo('set'); setTimeout(()=>{ SM='list'; drawSt(); },60); } else back(); }]}); }
+async function copyText(t){ try{ await navigator.clipboard.writeText(t); toast('복사했어요'); return true; }catch(e){ toast(`복사하지 못했어요. 코드를 길게 눌러 직접 복사해 주세요: ${t}`); return false; } }
+function shareCode(p){ page({title:'함께 기억할 보호자에게',html:`<label class="f-lb">아이 초대 코드</label><div class="info" style="font-size:18px;user-select:all">${esc(p.code)}</div><p class="pg-s">초대 코드를 전달해 주세요.\n설정에서 코드를 입력하면 함께할 수 있어요.</p><div class="info"><small>공유 범위: 아이 정보 · 사진 · 추억<br>개인 감정 기록은 공유되지 않아요.</small></div>`,
+  second:['코드 복사하기',()=>copyText(p.code)], primary:['초대 코드 공유하기',async()=>{ const t=`AFTER LIFE에서 ${p.name}${JS.eul(p.name)} 함께 기억해요. 초대 코드: ${p.code}`; if(navigator.share){ try{ await navigator.share({title:'AFTER LIFE 초대',text:t}); }catch(e){} } else copyText(t); }], link:['공동 보호자로 돌아가기',()=>back()]}); }
+/* 아이 관리 → P-info */
+function fmtD(d){ d=d?new Date(d):null; return d&&!isNaN(d)?`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`:'기억나지 않아요'; }
+function petInfo(p){ const ty=p.type==='etc'?(p.etc||'다른 친구'):{dog:'강아지',cat:'고양이'}[p.type]||'강아지';
+  page({title:p.name,html:`<div style="width:150px;height:130px;margin:0 auto 14px">${petL(p.dog)}</div><p class="pg-s">${esc(ty)} · ${esc(p.breed||'품종 모름')}\n처음 만난 날 · ${fmtD(p.met)}\n${p.star&&p.star.on?'무지개다리를 건넜어요':'함께 지내고 있어요'}</p>`,
+    second:['캐릭터 꾸미기',()=>openCZ(p)], primary:['아이 정보 수정하기',()=>petEdit(p)], link:['공동 보호자 보기',()=>coGuard(p)]}); }
+function petEdit(p){ const md=p.met?ymd(new Date(p.met)):''; page({title:'아이 정보 수정',html:`<label class="f-lb" for="peN">이름</label><input class="f-in" id="peN" maxlength="20" value="${esc(p.name)}"><label class="f-lb" for="peB">동물 · 품종</label><input class="f-in" id="peB" maxlength="40" value="${esc(p.breed||'')}" placeholder="예: 믹스견"><label class="f-lb" for="peD">처음 만난 날</label><input class="f-in" id="peD" type="date" max="${TODAY()}" value="${md}"><label class="f-lb" for="peW">함께하는 상태</label><select class="f-in" id="peW"><option value="with">함께 지내고 있어요</option><option value="star">무지개다리를 건넜어요</option></select><div class="f-err" id="peErr"></div>`,
+  body:x=>{ x.querySelector('#peW').value=p.star&&p.star.on?'star':'with'; },
+  primary:['아이 정보 저장',()=>{ const n=$('peN').value.trim(); if(!n){ $('peN').classList.add('err'); $('peErr').textContent='이름을 입력해 주세요.'; return; } const dv=$('peD').value; if(dv&&dv>TODAY()){ $('peErr').textContent='미래 날짜는 고를 수 없어요.'; return; }
+    p.name=n; p.breed=$('peB').value.trim(); p.met=dv?kd(dv):null; const w=$('peW').value; p.star=w==='star'?Object.assign({on:true,date:null},p.star||{},{on:true}):null; p.where=w; drawPets(); 
+    back(); setTimeout(()=>{ back(); setTimeout(()=>page({title:'아이 정보를 저장했어요',sub:'변경한 정보는 공동 보호자에게도 같이 보여요.',primary:['아이 정보로 돌아가기',()=>{ back(); setTimeout(()=>petInfo(p),330); }]}),330); },330); }]}); }
+{ const ods=drawSt; drawSt=function(){ ods(); if(SM!=='list') return; document.querySelectorAll('#petsRow .pc2').forEach((c,i)=>{ const p=S.pets[i]; if(!p) return; c.style.cursor='pointer'; c.onclick=e=>{ if(e.target.closest('.more,.pc2-menu,.code,.th')) return; petInfo(p); }; });
+  const a=document.querySelector('#petsRow .pc-addbar'); if(a) a.onclick=()=>{ if(S.pets.length>=4){ toast('지금은 네 마리까지 함께할 수 있어요'); return; } S.addMode=true; setWelcome(); NAV=['island','settings']; go('gallery'); }; }; }
+
+/* ---------- 저장소 · 앨범 (L0~L6, 11, 12) ---------- */
+{ const ops=openPetShelf; openPetShelf=function(p,fresh){ ops(p,fresh); setTimeout(()=>{ const own=S.books.filter(b=>b.pet===p), has=(p.photos||[]).length; const emp=$('psEmpty');
+    if(!own.length&&!has){ $('psBooks').innerHTML=''; if(!emp){ const d=document.createElement('div'); d.id='psEmpty'; d.className='ps-empty'; d.innerHTML='<h2>아직 앨범이 없어요</h2><p>우리 아이의 사진으로 첫 번째 추억 앨범을 만들어 보세요.</p>'; $('petShelf').appendChild(d); } $('psAdd').innerHTML='<span>+</span> 앨범 만들기'; }
+    else { emp?.remove(); $('psAdd').innerHTML='<span>+</span> 앨범 추가하기'; }
+    $('psBooks').querySelectorAll('.book').forEach((el,i)=>{ const r=petAlbums(p)[i]; if(r) el.onclick=()=>albumView(p,r,0); }); },60); }; }
+$('psAdd').onclick=()=>newAlbum(PS);
+function newAlbum(p,preset){ const st={title:'',sel:new Set()}; const pg=page({title:'새 추억 앨범',html:`<label class="f-lb" for="naT">앨범 이름</label><input class="f-in" id="naT" maxlength="30" placeholder="예: ${esc(p.name)}와의 바다 여행"><div class="f-err" id="naErr"></div><button class="menu-row" id="naPick"><span><b>사진 선택</b><small id="naCnt">한 장 이상 선택해 주세요.</small></span><i class="chev">›</i></button><p class="pg-s" style="margin-top:16px">함께 보호하는 아이의 앨범은\n공동 보호자와 공유돼요.</p>`,
+  body:x=>{ x.querySelector('#naPick').onclick=()=>pickPhotos(p,st,()=>{ $('naCnt').textContent=st.sel.size?`선택한 사진 · ${st.sel.size}장`:'한 장 이상 선택해 주세요.'; pg._p.textContent=st.sel.size?'앨범 만들기':'사진 선택하기'; }); },
+  primary:['사진 선택하기',()=>{ const t=$('naT').value.trim(); if(!t){ $('naT').classList.add('err'); $('naErr').textContent='앨범 이름을 입력해 주세요.'; return; } if(!st.sel.size){ $('naPick').click(); return; }
+    const r={pet:p,title:t,photos:[...st.sel].map(u=>({u,cap:''})),date:new Date()}; S.books.push(r); back(); setTimeout(()=>{ openPetShelf(p,r); page({title:'앨범을 만들었어요',label:t,sub:`선택한 사진 ${r.photos.length}장이 앨범에 담겼어요.`,primary:['추억 재생하기',()=>{ back(); setTimeout(()=>openPlayer(p,r),330); }],link:['앨범으로 돌아가기',()=>back()]}); },330); }],
+  link:['취소하기',()=>back()]}); }
+function pickPhotos(p,st,done){ const pool=[...new Set([...(p.photos||[]),...S.photos])]; const pg=page({title:'사진 선택',sub:'불러온 사진에서\n앨범에 넣을 사진을 선택해 주세요.',html:`<div class="info"><b id="ppN">선택한 사진 · ${st.sel.size}장</b><small>사진을 누르면 선택하거나 해제할 수 있어요.</small></div><div class="ph-grid" id="ppG"></div><p class="pg-s">선택한 사진만 이 앨범에 담겨요.</p>`,
+  body:x=>{ const g=x.querySelector('#ppG'); const draw=()=>{ g.innerHTML=''; pool.forEach(u=>{ const b=document.createElement('button'); b.style.backgroundImage=`url("${u}")`; b.setAttribute('aria-label','사진'); b.className=st.sel.has(u)?'on':''; b.onclick=()=>{ st.sel.has(u)?st.sel.delete(u):st.sel.add(u); draw(); }; g.appendChild(b); });
+      const a=document.createElement('button'); a.className='add'; a.textContent='+'; a.setAttribute('aria-label','사진 불러오기'); a.onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.multiple=true; i.onchange=()=>{ const u=[...i.files].map(f=>URL.createObjectURL(f)); pool.push(...u); S.photos.push(...u); u.forEach(x=>st.sel.add(x)); draw(); }; i.click(); }; g.appendChild(a);
+      x.querySelector('#ppN').textContent=`선택한 사진 · ${st.sel.size}장`; if(pg._p){ pg._p.disabled=!st.sel.size; pg._p.textContent=st.sel.size?`${st.sel.size}장 담기`:'사진을 선택해 주세요'; } }; setTimeout(draw,0); },
+  primary:['사진을 선택해 주세요',()=>{ done(); back(); },true], link:['다시 선택하기',()=>{ st.sel.clear(); pg.querySelector('#ppG').innerHTML=''; back(); setTimeout(()=>pickPhotos(p,st,done),330); }]}); }
+function albumView(p,r,i){ const n=r.photos.length; if(!n){ openPlayer(p,r); return; } const ph=r.photos[i];
+  page({title:r.title,label:`추억 ${i+1} / ${n}`,html:`<div class="mem-img" style="background-image:url('${ph.u}')"></div><p class="pg-lb">${esc(ph.cap||['함께한 풍경을 기억해요.','다시 꺼내 보고 싶은 순간','그날의 공기가 떠올라요.'][i%3])}</p><p class="pg-s">${p.shared||p.co?'이 앨범은 공동 보호자와 함께 볼 수 있어요.':'이 앨범은 공동 보호자와 함께 볼 수 있어요.'}</p>`,
+    second:['추억 재생하기',()=>openPlayer(p,r)], primary:[i<n-1?'다음 추억':'처음부터 보기',()=>{ back(); setTimeout(()=>albumView(p,r,i<n-1?i+1:0),330); }]}); }
+{ const of=$('plFile').onchange; $('plFile').onchange=e=>{ const had=PL&&PL.alb; of(e); if(had) setTimeout(()=>page({title:'추억을 더 담았어요',sub:'선택한 사진을 기존 앨범에 추가했어요.',primary:['앨범 보기',()=>back()],link:['저장소로 돌아가기',()=>{ back(); setTimeout(()=>tabGo('store'),330); }]}),400); }; }
+
+/* ---------- 감정 기록 E1~E8 · 25 · 26 · R ---------- */
+let E1M=null;
+{ const oe=openEmo; openEmo=function(){ $('emo').classList.remove('m25','dt'); E1M=E1M||new Date(new Date().getFullYear(),new Date().getMonth(),1); drawE1(); }; }
+function drawE1(){ const y=E1M.getFullYear(), m=E1M.getMonth(); $('e1Ym').textContent=`${y}년 ${m+1}월`; const first=new Date(y,m,1).getDay(), n=new Date(y,m+1,0).getDate(), t=TODAY(); let h=''; for(let i=0;i<first;i++) h+='<span></span>';
+  for(let d=1;d<=n;d++){ const k=ymd(new Date(y,m,d)), w=S.weather[k], j=S.journal[k]; h+=`<button data-k="${k}" class="${k===t?'today':''}${k>t?' fut':''}" aria-label="${m+1}월 ${d}일${w?' '+MLB[w]:''}${j?' 글 있음':''}">${d}${w?`<img src="${MIMG[w]}" alt="">`:''}${j&&!w?'<i class="dot"></i>':''}</button>`; }
+  $('e1Days').innerHTML=h; $('e1Days').querySelectorAll('button').forEach(b=>b.onclick=()=>dayView(b.dataset.k)); }
+$('e1Prev').onclick=()=>{ E1M=new Date(E1M.getFullYear(),E1M.getMonth()-1,1); drawE1(); };
+$('e1Next').onclick=()=>{ E1M=new Date(E1M.getFullYear(),E1M.getMonth()+1,1); drawE1(); };
+$('e1Today').onclick=()=>dayView(TODAY());
+$('e1Write').onclick=()=>writeJ(TODAY());
+$('e1Month').onclick=()=>{ openEmo25(); };
+$('emOvBack').onclick=()=>$('emo').classList.remove('m25');
+$('emBack').onclick=()=>{ $('emo').classList.remove('dt'); $('emo').classList.add('m25'); };
+function dayView(k){ const t=TODAY(); if(k>t){ page({title:'아직 오지 않은 날이에요',sub:'감정 기록은 오늘과 지난 날짜에 남길 수 있어요.',primary:['달력으로 돌아가기',()=>back()]}); return; }
+  const w=S.weather[k], j=S.journal[k], isT=k===t;
+  if(j){ page({title:kLabel(k),icon:w?MIMG[w]:null,label:w?MLB[w]:'날씨를 남기지 않은 날',html:`<div class="info" style="text-align:center;white-space:pre-line">${esc(j.body)}<small>나만 보는 기록</small></div>`,
+      second:isT?['오늘 날씨 수정하기',()=>{ back(); setTimeout(()=>{ tabGo('isle'); setTimeout(openMood,400); },330); }]:null, primary:['글 수정하기',()=>{ back(); setTimeout(()=>writeJ(k),330); }], link:['달력으로 돌아가기',()=>back()]}); }
+  else page({title:kLabel(k),icon:w?MIMG[w]:null,label:w?MLB[w]:'날씨를 남기지 않은 날',sub:(w?'이날 남긴 마음의 날씨\n\n':'')+'아직 글을 남기지 않았어요.\n그날의 마음을 편하게 적어 보세요.\n\n이 기록은 나에게만 보여요.',
+      second:isT?['날씨 수정하기',()=>{ back(); setTimeout(()=>{ tabGo('isle'); setTimeout(openMood,400); },330); }]:null, primary:['글 쓰기',()=>{ back(); setTimeout(()=>writeJ(k),330); }]}); }
+function writeJ(k){ if(k>TODAY()){ dayView(k); return; } const w=S.weather[k], old=S.journal[k]?S.journal[k].body:''; let saving=false;
+  const dirty=()=>($('jT')?.value||'')!==old;
+  const leave=()=>{ if(!dirty()){ back(); return; } page({title:'글 작성을 그만할까요?',sub:'저장하지 않은 변경 내용은 사라져요.\n기존에 저장한 글은 그대로 남아요.',primary:['계속 작성하기',()=>back()],link:['변경하지 않고 나가기',()=>{ back(); setTimeout(back,330); }]}); };
+  const pg=page({title:kLabel(k),label:w?MLB[w]:'',html:`<label class="f-lb" for="jT">오늘 마음에 남은 이야기</label><textarea class="f-in" id="jT" maxlength="3000">${esc(old)}</textarea><p class="pg-s" style="margin-top:12px">공동 보호자에게도 공개되지 않아요.</p>`, onBack:leave,
+    primary:['기록 저장하기',()=>{ if(saving) return; const v=$('jT').value; if(!v.trim()){ page({title:'아직 글을 적지 않았어요',sub:'짧은 한 문장도 괜찮아요.\n마음에 남은 이야기를 적어 주세요.',primary:['글 작성하기',()=>back()],link:['달력으로 돌아가기',()=>{ back(); setTimeout(back,330); }]}); return; }
+      saving=true; pg._p.disabled=true; pg._p.textContent='저장하는 중…';
+      setTimeout(()=>{ const now=new Date(); S.journal[k]={body:v.trim(),created:(S.journal[k]&&S.journal[k].created)||now,updated:now}; saving=false; drawE1(); back(); setTimeout(()=>{ dayView(k); toast('기록을 저장했어요'); },330); },350); }],
+    link:['나중에 쓸게요',leave]}); }
+function openEmo25(){ const now=new Date(); EMO={y:now.getFullYear(),mo:now.getMonth(),days:{}}; Object.entries(S.weather).forEach(([k,m])=>{ const d=kd(k); if(d.getFullYear()===EMO.y&&d.getMonth()===EMO.mo) EMO.days[d.getDate()]=m; });
+  $('emo').classList.add('m25'); $('emYm').textContent=`${EMO.y}년 ${EMO.mo+1}월`;
+  const cnt={sun:0,moon:0,cloud:0,rain:0}; Object.values(EMO.days).forEach(m=>cnt[m]++); const tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+  $('emBub').innerHTML=''; if(!tot){ $('emBub').innerHTML='<p class="pg-s" style="padding-top:120px">아직 이번 달에 남긴 마음의 날씨가 없어요.\n마음을 남기면 이곳에서 모아 볼 수 있어요.</p>'; return; }
+  const order=Object.keys(cnt).filter(k=>cnt[k]).sort((a,b)=>cnt[b]-cnt[a]); const pos=[[200,150],[305,265],[95,275],[215,350]];
+  order.forEach((k,i)=>{ const sz=Math.round(90+120*Math.sqrt(cnt[k]/tot)); const b=document.createElement('button'); b.className='em-b'; b.style.cssText=`width:${sz}px;height:${sz}px;left:${pos[i][0]-sz/2}px;top:${pos[i][1]-sz/2}px;animation-delay:${-i*1.3}s`; b.innerHTML=`<img src="${MIMG[k]}" alt="">`; b.setAttribute('aria-label',`${MLB[k]} ${cnt[k]}일`); b.onclick=()=>{ $('emo').classList.remove('m25'); openEmoDt(); }; $('emBub').appendChild(b); }); }
+{ const od=openEmoDt; openEmoDt=function(){ od(); $('emo').classList.remove('m25'); const {y,mo,days}=EMO; const prev={}; Object.entries(S.weather).forEach(([k,m])=>{ const d=kd(k); if(d.getFullYear()===(mo?y:y-1)&&d.getMonth()===(mo?mo-1:11)) prev[m]=(prev[m]||0)+1; });
+    const cur={}; Object.values(days).forEach(m=>cur[m]=(cur[m]||0)+1); let c=document.getElementById('emCmp'); if(!c){ c=document.createElement('div'); c.id='emCmp'; c.className='em-cmp'; $('emFl').parentNode.after(c); }
+    const df=k=>{ const v=(cur[k]||0)-(prev[k]||0); return (v>0?'+ ':'')+v+'일'; };
+    c.innerHTML=`<b>지난 달과 비교하면</b><div class="row">${['sun','rain','cloud','moon'].map(k=>`<div><img src="${MIMG[k]}" alt="${MLB[k]}">${df(k)}</div>`).join('')}</div><p>${(cur.sun||0)>(prev.sun||0)?'지난달보다 맑은 날이 조금 더 많아졌어요':'지난달과 비슷한 마음의 날씨였어요'}</p>`;
+    $('emPick').onclick=()=>page({title:`${mo===11?y+1:y}년 ${mo===11?1:mo+2}월의 마음`,sub:'아직 돌아볼 기록이 없어요.\n마음을 남기면 이곳에서 모아 볼 수 있어요.',primary:[`${y}년 ${mo+1}월로 돌아가기`,()=>back()]}); }; }
+// 데모 감정 데이터 제거: 실제 기록만 사용
+emoData=function(){ const now=new Date(), y=now.getFullYear(), mo=now.getMonth(), days={}; Object.entries(S.weather).forEach(([k,m])=>{ const d=kd(k); if(d.getFullYear()===y&&d.getMonth()===mo) days[d.getDate()]=m; }); return {y,mo,days}; };
+
+/* ---------- 커뮤니티 C5~C8 · D1 ---------- */
+{ const os=$('lvSave').onclick; $('lvSave').onclick=()=>{ const n0=(S.posts||[]).length; os(); setTimeout(()=>{ if(NAV[NAV.length-1]==='leave') return; page({title:'이야기를 남겼어요',sub:'함께 기억하는 섬에\n보호자님의 이야기가 놓였어요.',second:['이야기 공유하기',()=>page({title:'이야기 함께 나누기',sub:'우리 아이를 기억하는 이야기를\n함께 나누고 싶은 사람에게 전해 보세요.\n\n공유 링크를 복사하거나\n기기의 공유 메뉴를 이용할 수 있어요.',second:['링크 복사하기',()=>copyText(location.href.split('#')[0]+'#story')],primary:['이야기 공유하기',async()=>{ if(navigator.share){ try{ await navigator.share({title:'AFTER LIFE 이야기',url:location.href.split('#')[0]+'#story'}); }catch(e){} } else copyText(location.href.split('#')[0]+'#story'); }],link:['이야기로 돌아가기',()=>back()]})],primary:['내 이야기 보기',()=>back()],link:['커뮤니티로 돌아가기',()=>{ back(); setTimeout(()=>tabGo('comm'),330); }]}); },450); }; }
+{ const lb=$('leave').querySelector('[data-back]'); if(lb){ lb.removeAttribute('data-back'); lb.onclick=()=>{ const dirty=($('lvMsg').value.trim()||$('lvNick').value.trim()||window.drew); if(!dirty){ back(); return; } page({title:'작성을 그만할까요?',sub:'저장하지 않은 내용은 사라져요.\n계속 작성하거나 나갈 수 있어요.',primary:['계속 작성하기',()=>back()],link:['저장하지 않고 나가기',()=>{ back(); setTimeout(()=>{ $('lvMsg').value=''; back(); },330); }]}); }; } }
+
+/* ---------- 14 알림: 시간 표시 ---------- */
+{ const od=openDiary; openDiary=function(){ od(); setTimeout(()=>document.querySelectorAll('#ntList .nt-it').forEach((b,i)=>{ if(!b.querySelector('.tm')){ const s=document.createElement('small'); s.className='tm'; s.style.display='block'; s.style.marginTop='4px'; s.textContent=['오늘 · 오전 9:00','오늘 · 오전 8:30','어제 · 오후 6:00'][i]||'최근'; (b.querySelector('span:last-child')||b).appendChild(s); } }),120); }; }
+{ const oa=drawAI; drawAI=function(v){ oa(v); const t=document.querySelector('#dyAi .dy-t'); if(t&&!t.querySelector('.tm')) t.insertAdjacentHTML('beforeend',`<small class="tm" style="display:block;font:400 12px var(--sans);color:var(--muted);margin-top:2px">오늘 · ${new Date().getHours()<12?'오전':'오후'} ${(new Date().getHours()%12)||12}:00</small>`); }; }
