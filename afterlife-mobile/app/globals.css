@@ -1145,3 +1145,8 @@ body{color:var(--text)}
 .pc2{position:relative;z-index:1}.pc2:has(.pc2-menu.on){z-index:6}
 .pc2-menu{box-shadow:0 10px 26px rgba(74,66,60,.2)!important}
 .st-cnt{top:calc(var(--sat) + 52px)!important;right:24px!important}
+.pv{display:block;margin:0 auto;height:100%;max-width:100%}
+.pv>em.halo{position:absolute;inset:auto;width:34%;height:auto;aspect-ratio:40/14;background:none;transform:translate(-50%,-115%);animation:halo 3s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,220,130,.9))}
+.pv>em.halo svg{display:block;width:100%;height:100%}
+@keyframes halo{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.rg-pet{height:76px!important}

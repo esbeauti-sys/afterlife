@@ -927,7 +927,7 @@ function drawReg(){
   const later={2:'기억이 나지 않아요.',3:'오늘은 건너뛸게요.'}[RS]; $('rgLater').style.display=later?'':'none'; if(later) $('rgLater').textContent=later;
   $('rgNext').textContent={1:'저장하기',2:'다음으로 넘어가기',3:'오늘의 마음 기록하기',4:`${n}${JS.eul(n)} 섬에 데려가기`,5:'나의 섬으로 가기'}[RS];
   if(RS===5){ $('rgLater').style.display='none'; $('rgEditT').textContent=`${n}의 모습 꾸미기`; drawArrive(); }
-  if(RS===4){ const d=regDog(); $('rgIcWith').innerHTML=petL(Object.assign({},d,{eye:1})); $('rgIcStar').insertAdjacentHTML('beforeend',''); $('rgIcStar').querySelector('.pv')?.remove(); $('rgIcStar').insertAdjacentHTML('afterbegin',petL(Object.assign({},d,{eye:0}))); }
+  if(RS===4){ const d=regDog(); $('rgIcWith').innerHTML=petL(Object.assign({},d,{eye:1})); $('rgIcStar').insertAdjacentHTML('beforeend',''); $('rgIcStar').querySelector('.pv')?.remove(); $('rgIcStar').insertAdjacentHTML('afterbegin',petL(Object.assign({},d,{eye:0,halo:1}))); }
   $('rgNext').disabled=(RS===1&&!$('rgName').value.trim())||(RS===3&&!REG.mood);
   $('rgBody').scrollTop=0;
 }
@@ -1125,12 +1125,15 @@ const PCOL=[['#FEEEDF','크림'],['#FEE3C2','버터'],['#FED0A8','살구'],['#EE
 const PPAT=[['none','없음'],['spot','점박이'],['back','등무늬'],['chest','가슴무늬']];
 const PPC=['#FED0A8','#E5B6A4','#B98B78','#FFF8EF','#6E6464'];
 const PACC2=[[-1,'없음'],[0,'뼈다귀'],[1,'고깔모자'],[2,'노란 모자'],[3,'리본'],[4,'물고기'],[5,'공']];
+const PHEAD=[[71,13],[57,7],[48,14],[76,20],[62,10],[61,5],[64,13],[60,16],[60,10],[63,12],[61,13],[78,30],[69,8],[68,10],[63,15],[58,5],[63,7],[84,1],[82,1],[55,1],[55,1],[78,1],[69,1],[51,1]];
+const HALO=b=>{ const h=PHEAD[b]||[60,8]; return `<em class="halo" style="left:${h[0]}%;top:${h[1]}%"><svg viewBox="0 0 40 14"><ellipse cx="20" cy="7" rx="17" ry="5" fill="none" stroke="#F3CF7A" stroke-width="3.2"/><ellipse cx="20" cy="7" rx="17" ry="5" fill="none" stroke="#5A3A3A" stroke-width="1" opacity=".55"/></svg></em>`; };
 function petL(o){ const b=o.br|0, m=PMETA[b]||[200,200], u=k=>`url(/img/pet2/${b}_${k}.png)`;
-  if(b>=17) return `<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}"><em style="--m:${u(o.eye?'o':'c')}"></em></span>`;
+  if(b>=17) return `<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}"><em style="--m:${u(o.eye?'o':'c')}"></em>${o.halo?HALO(b):''}</span>`;
   let h=`<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}"><i style="--m:${u('mask')};--c:${o.col||'#FEEEDF'}"></i>`;
   if(o.pat&&o.pat!=='none') h+=`<i style="--m:${u(o.pat)};--c:${o.pc||'#E5B6A4'}"></i>`;
   h+=`<i style="--m:${u(o.eye?'lineo':'line')};--c:#5A3A3A"></i>`;
   if(o.acc2>=0) h+=`<em style="--m:${u('a'+o.acc2)}"></em>`;
+  if(o.halo) h+=HALO(b);
   return h+'</span>'; }
 const _render2=render; render=function(o,id){ if(o&&o.br!==undefined) return petL(o); return _render2(o,id); };
 function breedFor(type,breed){ const q=(breed||'').replace(/\s/g,''); if(q){ const hit=BREEDS.find(x=>x[1].replace(/\s/g,'').split('·').some(t=>t.includes(q)||q.includes(t))); if(hit) return hit[2]; }
@@ -1174,7 +1177,7 @@ drawSt=function(){ upPets(); const b=$('stBody'); const old=$('stCnt'); if(old) 
     b.innerHTML=`<div class="pl-head"><div class="art"><img src="/img/isl1.png" alt="">${p0?`<span class="pet">${petL(p0.dog)}</span><span class="ptg"></span>`:''}</div><h2>나의 섬에 있는 아이들</h2><p>아이 코드를 공유하면 공동 보호자로 함께 기록할 수 있어요.</p></div><div id="petsRow"></div><div style="height:130px"></div>`;
     if(p0) b.querySelector('.ptg').textContent=p0.name;
     const r=$('petsRow');
-    S.pets.forEach((p,i)=>{ const c=div('rough pc2'); c.innerHTML=`<div class="th">${petL(p.dog)}</div><div><b class="nm2"></b><small class="bd2"></small><br><button class="code"></button></div><button class="more" aria-label="메뉴">···</button><div class="pc2-menu"><button data-a="look">모습 꾸미기</button><button data-a="info">기본 정보 고치기</button><button data-a="rec">기록 설정</button></div>`;
+    S.pets.forEach((p,i)=>{ const c=div('rough pc2'); c.innerHTML=`<div class="th">${petL(p.dog)}</div><div><b class="nm2"></b><small class="bd2"></small><br><button class="code"></button></div><button class="more" aria-label="더보기 메뉴"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button><div class="pc2-menu"><button data-a="look">모습 꾸미기</button><button data-a="info">기본 정보 고치기</button><button data-a="rec">기록 설정</button></div>`;
       c.querySelector('.nm2').textContent=(p.star&&p.star.on?'⭐ ':'')+p.name; c.querySelector('.bd2').textContent=p.breed||{dog:'강아지',cat:'고양이',etc:'다른 친구'}[p.type]||'';
       c.querySelector('.code').textContent='코드 '+(p.code||(p.code=newCode()));
       c.querySelector('.code').onclick=()=>{ try{navigator.clipboard.writeText(p.code);}catch(e){} toast(`${p.code} 코드를 복사했어요. 가족에게 보내 주세요`); };
