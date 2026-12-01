@@ -187,3 +187,6 @@ input.in[type=date]:not(:valid)::before,input.in[type=date][value=""]::before{co
 .dp-ys button.on{background:var(--primary);color:var(--on-primary)}
 .dp-ft{display:flex;gap:8px}
 .dp-ft .cl{width:auto;flex:0 0 auto;padding:0 18px;white-space:nowrap}
+
+button:focus{outline:none}
+button:focus-visible{outline:2px solid rgba(217,155,130,.6);outline-offset:2px}

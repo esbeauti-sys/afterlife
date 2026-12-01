@@ -43,6 +43,7 @@
 .pa.like svg{width:27px;height:27px}
 .pa.like{font-size:14.5px;gap:6px}
 .pa:active{background:#F7F1EA}
+.pa.like{color:#CBBDB2}.pa.like span{color:var(--text-2)}
 .pa.like.on{color:#C97C4C}
 .pc footer .sp,.pd-act .sp{flex:1}
 .petal{position:absolute;left:19px;top:19px;width:6px;height:6px;border-radius:50%;background:#F2B37E;animation:petal .6s ease-out both;pointer-events:none}
