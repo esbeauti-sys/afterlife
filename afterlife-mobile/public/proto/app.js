@@ -907,7 +907,7 @@ let REG=null, RS=1;
 function newCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s='AL-'; for(let i=0;i<4;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
 function openReg(edit){ REG=edit?JSON.parse(JSON.stringify({...edit,dog:edit.dog})):{name:'',type:'dog',etc:'',breed:'',memo:'',photos:S.photos.slice(0,9),rep:0,met:null,yearOnly:false,where:'with',star:null,mood:null};
   REG._edit=edit||null; RS=1; $('rgName').value=REG.name; $('rgBreed').value=REG.breed||''; $('rgMemo').value=REG.memo||''; $('rgEtc').value=REG.etc||''; $('rgCode').value='';
-  $('rgPopDim').classList.add('off'); if(!edit) setTimeout(()=>$('rgPopDim').classList.remove('off'),450);
+  $('rgPopDim').classList.add('off'); if(!edit&&!S.pets.some(p=>!p.demo)&&!S.addMode) setTimeout(()=>$('rgPopDim').classList.remove('off'),450);
   drawYMD('rgMet',REG.met); drawYMD('rgStar',REG.star&&REG.star.date); drawReg(); go('reg'); }
 function drawYMD(id,val){ const d=val?new Date(val):null; const now=new Date(); const el=$(id);
   const y=[`<option value="">연도</option>`]; for(let i=now.getFullYear();i>=now.getFullYear()-30;i--) y.push(`<option value="${i}" ${d&&d.getFullYear()===i?'selected':''}>${i}년</option>`);
@@ -1371,7 +1371,7 @@ $('psAdd').onclick=()=>newAlbum(PS);
 function newAlbum(p,preset){ const st={title:'',sel:new Set()}; const pg=page({title:'새 추억 앨범',html:`<label class="f-lb" for="naT">앨범 이름</label><input class="f-in" id="naT" maxlength="30" placeholder="예: ${esc(p.name)}와의 바다 여행"><div class="f-err" id="naErr"></div><button class="menu-row" id="naPick"><span><b>사진 선택</b><small id="naCnt">한 장 이상 선택해 주세요.</small></span><i class="chev">›</i></button><p class="pg-s" style="margin-top:16px">함께 보호하는 아이의 앨범은\n공동 보호자와 공유돼요.</p>`,
   body:x=>{ x.querySelector('#naPick').onclick=()=>pickPhotos(p,st,()=>{ $('naCnt').textContent=st.sel.size?`선택한 사진 · ${st.sel.size}장`:'한 장 이상 선택해 주세요.'; pg._p.textContent=st.sel.size?'앨범 만들기':'사진 선택하기'; }); },
   primary:['사진 선택하기',()=>{ const t=$('naT').value.trim(); if(!t){ $('naT').classList.add('err'); $('naErr').textContent='앨범 이름을 입력해 주세요.'; return; } if(!st.sel.size){ $('naPick').click(); return; }
-    const r={pet:p,title:t,photos:[...st.sel].map(u=>({u,cap:''})),date:new Date()}; S.books.push(r); back(); setTimeout(()=>{ openPetShelf(p,r); page({title:'앨범을 만들었어요',label:t,sub:`선택한 사진 ${r.photos.length}장이 앨범에 담겼어요.`,primary:['추억 재생하기',()=>{ back(); setTimeout(()=>openPlayer(p,r),330); }],link:['앨범으로 돌아가기',()=>back()]}); },330); }],
+    const r={pet:p,title:t,photos:[...st.sel].map(u=>({u,cap:''})),made:new Date()}; S.books.push(r); back(); setTimeout(()=>{ openPetShelf(p,r); page({title:'앨범을 만들었어요',label:t,sub:`선택한 사진 ${r.photos.length}장이 앨범에 담겼어요.`,primary:['추억 재생하기',()=>{ back(); setTimeout(()=>openPlayer(p,r),330); }],link:['앨범으로 돌아가기',()=>back()]}); },330); }],
   link:['취소하기',()=>back()]}); }
 function pickPhotos(p,st,done){ const pool=[...new Set([...(p.photos||[]),...S.photos])]; const pg=page({title:'사진 선택',sub:'불러온 사진에서\n앨범에 넣을 사진을 선택해 주세요.',html:`<div class="info"><b id="ppN">선택한 사진 · ${st.sel.size}장</b><small>사진을 누르면 선택하거나 해제할 수 있어요.</small></div><div class="ph-grid" id="ppG"></div><p class="pg-s">선택한 사진만 이 앨범에 담겨요.</p>`,
   body:x=>{ const g=x.querySelector('#ppG'); const draw=()=>{ g.innerHTML=''; pool.forEach(u=>{ const b=document.createElement('button'); b.style.backgroundImage=`url("${u}")`; b.setAttribute('aria-label','사진'); b.className=st.sel.has(u)?'on':''; b.onclick=()=>{ st.sel.has(u)?st.sel.delete(u):st.sel.add(u); draw(); }; g.appendChild(b); });
@@ -1444,3 +1444,25 @@ $('cmPill').onclick=()=>{ $('comm').classList.add('lst'); $('cmDd').classList.ad
   const box=$('emBub'); box.innerHTML=''; [['sun',140,200,130],['moon',100,305,235],['cloud',96,97,250],['rain',76,205,330]].forEach(([k,sz,x,y])=>{ const b=document.createElement('div'); b.className='em-b ghost'; b.style.cssText=`width:${sz}px;height:${sz}px;left:${x-sz/2}px;top:${y-sz/2}px`; b.innerHTML=`<img src="${MIMG[k]}" alt="">`; box.appendChild(b); });
   const c=document.createElement('div'); c.className='em-empty'; c.innerHTML='<b>아직 이번 달의 마음이 없어요</b>하루 한 번 마음의 날씨를 남기면\n이곳에 비눗방울로 모여요.<br><button type="button">오늘의 마음 남기기</button>'; c.style.whiteSpace='pre-line';
   c.querySelector('button').onclick=()=>{ tabGo('isle'); setTimeout(openMood,450); }; box.appendChild(c); }; }
+
+/* ---- 이미 아이가 있으면: 갤러리 연동 = 앨범에 담기 (등록 X) ---- */
+const realPets=()=>S.pets.filter(p=>!p.demo);
+const hasPets=()=>realPets().length>0&&!S.addMode;
+function syncGD(){ const c=$('gallery-done').querySelectorAll('.copy'); if(hasPets()){ c[1].innerHTML='불러온 사진을<br>우리 아이의 앨범에 담아 둘게요.'; $('goReg').textContent='앨범에 담기'; $('skipMemo').textContent='나중에 할게요.'; }
+  else { c[1].innerHTML='이제 우리 아이에 대한<br>보호자님의 기억을 남겨주세요.'; $('goReg').textContent='네, 남겨볼래요.'; $('skipMemo').textContent='남기지 않고 넘어갈래요.'; } }
+{ const og=go; go=function(id){ if(id==='gallery-done') syncGD(); return og(id); }; }
+function photosToAlbum(p){ const ph=S.photos.slice(); if(!ph.length){ tabGo('isle'); return; }
+  p.photos=[...new Set([...(p.photos||[]),...ph])]; const d=new Date();
+  const r={pet:p,title:`${d.getMonth()+1}월 ${d.getDate()}일`,photos:ph.map(u=>({u,cap:''})),made:d}; S.books.push(r);
+  tabGo('isle'); setTimeout(()=>{ openPetShelf(p,r); toast(`${p.name}의 앨범에 사진 ${ph.length}장을 담았어요`); },420); }
+function choosePet(done){ const L=realPets(); if(L.length===1){ done(L[0]); return; }
+  page({title:'어떤 아이의 앨범에 담을까요?',sub:'불러온 사진을 담을 아이를 골라 주세요.',html:L.map((p,i)=>`<button class="menu-row" data-i="${i}"><span><b>${esc(p.name)}</b><small>${p.star&&p.star.on?'무지개다리를 건넜어요':'함께 지내고 있어요'} · 사진 ${(p.photos||[]).length}장</small></span><i class="chev">›</i></button>`).join(''),
+    body:x=>x.querySelectorAll('.menu-row').forEach(b=>b.onclick=()=>done(L[+b.dataset.i])), link:['취소하기',()=>back()]}); }
+{ const og=$('goReg').onclick; $('goReg').onclick=()=>{ if(hasPets()){ choosePet(photosToAlbum); return; } og(); }; }
+{ const os=$('skipMemo').onclick; $('skipMemo').onclick=()=>{ if(hasPets()){ tabGo('isle'); return; } os(); }; }
+{ const os=$('skipGal').onclick; $('skipGal').onclick=()=>{ if(hasPets()){ tabGo('isle'); return; } os(); }; }
+{ const ol=$('gLogin').onclick; $('gLogin').onclick=()=>{ if(realPets().length){ S.authed=true; S.guest=false; S.addMode=false; toIsland(null,true); toast('다시 만나서 반가워요'); return; } ol(); }; }
+/* ---- 뒤로가기 안전장치: 스택이 비어도 갈 곳으로 ---- */
+{ const ob=back; back=function(){ if(NAV.length<2){ const cur=NAV[0]; if(cur==='island'||cur==='splash') return; if(cur==='login'){ showOnly('splash'); NAV=['splash']; return; }
+    if(realPets().length){ tabGo('isle'); } else { document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on','left')); $('login').classList.add('on'); $('splash').classList.add('on'); NAV=['splash','login']; } return; } ob(); }; }
+{ const oi=toIsland; toIsland=function(a,b){ S.addMode=false; return oi(a,b); }; }
