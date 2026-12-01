@@ -1091,7 +1091,7 @@ function drawOv(){ const w=$('cmTags'); w.innerHTML=''; const W=$('cmOv').client
   COMMS.forEach((c,i)=>{ const b=document.createElement('button'); b.className='cm-tg'; b.style.left=(6+TAGPOS[i][0]*W)+'px'; b.style.top=(90+TAGPOS[i][1]*ih)+'px'; b.querySelector||0; b.style.setProperty('--lift',TAGPOS[i][2]+'px'); b.style.setProperty('--sx',Math.max(-1,Math.min(1,(TAGPOS[i][0]-.5)*2)));
     b.innerHTML='<span></span><small></small><i></i>'; b.querySelector('span').textContent=c.n; b.querySelector('small').textContent=`${c.c}명`;
     b.onmouseenter=()=>b.classList.add('peek'); b.onmouseleave=()=>b.classList.remove('peek');
-    b.onclick=()=>{ if(!b.classList.contains('peek')&&matchMedia('(hover:none)').matches){ w.querySelectorAll('.cm-tg').forEach(x=>x.classList.remove('peek')); b.classList.add('peek'); return; } enterStone(i); };
+    b.onclick=()=>{ enterStone(i); };
     w.appendChild(b); });  }
 function enterStone(i){ $('comm').classList.remove('ov'); panComm(i); $('cmBk').textContent=COMMS[i].n; }
 
@@ -1433,3 +1433,14 @@ emoData=function(){ const now=new Date(), y=now.getFullYear(), mo=now.getMonth()
 { const oa=drawAI; drawAI=function(v){ oa(v); const t=document.querySelector('#dyAi .dy-t'); if(t&&!t.querySelector('.tm')) t.insertAdjacentHTML('beforeend',`<small class="tm" style="display:block;font:400 12px var(--sans);color:var(--muted);margin-top:2px">오늘 · ${new Date().getHours()<12?'오전':'오후'} ${(new Date().getHours()%12)||12}:00</small>`); }; }
 { const w=(f)=>function(...a){ if(S.guest){ guestGate(); return; } return f.apply(this,a); };
   openReg=w(openReg); writeJ=w(writeJ); newAlbum=w(newAlbum); openMood=w(openMood); myProfile=w(myProfile); inviteIn=w(inviteIn); }
+
+/* polish: 커뮤니티 C1/C2 상태 */
+$('cmPill').onclick=()=>{ $('comm').classList.add('lst'); $('cmDd').classList.add('open'); $('cmList').classList.add('open'); };
+{ const ob=$('cmBack').onclick; $('cmBack').onclick=()=>{ if($('comm').classList.contains('lst')){ $('comm').classList.remove('lst'); $('cmDd').classList.remove('open'); $('cmList').classList.remove('open'); return; } ob(); }; }
+{ const oc=openComm; openComm=function(){ $('comm').classList.remove('lst'); oc(); }; }
+{ const oe=enterStone; enterStone=function(i){ $('comm').classList.remove('lst'); oe(i); }; }
+/* polish: 25 빈 상태 */
+{ const o25=openEmo25; openEmo25=function(){ o25(); const has=Object.keys(EMO.days).length; $('emo').classList.toggle('empty',!has); if(has) return;
+  const box=$('emBub'); box.innerHTML=''; [['sun',140,200,130],['moon',100,305,235],['cloud',96,97,250],['rain',76,205,330]].forEach(([k,sz,x,y])=>{ const b=document.createElement('div'); b.className='em-b ghost'; b.style.cssText=`width:${sz}px;height:${sz}px;left:${x-sz/2}px;top:${y-sz/2}px`; b.innerHTML=`<img src="${MIMG[k]}" alt="">`; box.appendChild(b); });
+  const c=document.createElement('div'); c.className='em-empty'; c.innerHTML='<b>아직 이번 달의 마음이 없어요</b>하루 한 번 마음의 날씨를 남기면\n이곳에 비눗방울로 모여요.<br><button type="button">오늘의 마음 남기기</button>'; c.style.whiteSpace='pre-line';
+  c.querySelector('button').onclick=()=>{ tabGo('isle'); setTimeout(openMood,450); }; box.appendChild(c); }; }
