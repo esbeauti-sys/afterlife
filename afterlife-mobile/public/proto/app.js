@@ -1274,18 +1274,18 @@ function popTo(id){ while(NAV.length>1&&NAV[NAV.length-1]!==id) back(); }
 function popAll(){ const kill=[...document.querySelectorAll('.screen.pg')]; setTimeout(()=>kill.forEach(e=>{ if(!e.classList.contains('on')) e.remove(); }),700); }
 // 지나간 페이지 정리
 { const ob=back; back=function(){ const cur=$(NAV[NAV.length-1]); ob(); if(cur&&cur.classList.contains('pg')) setTimeout(()=>{ if(!cur.classList.contains('on')) cur.remove(); },700); }; }
-{ const ot=tabGo; tabGo=function(k){ if(S.guest&&k!=='isle'){ guestGate(); return; } ot(k); popAll(); }; }
+{ const ot=tabGo; tabGo=function(k){ ot(k); popAll(); }; }
 { const oi=toIsland; toIsland=function(np,nm){ popAll(); window.__sweep&&window.__sweep(); oi(np, nm||S.promptDay===TODAY()); islSay(); }; }
 
 /* ---------- 02 로그인 · 게스트 ---------- */
 $('gLogin').onclick=()=>{ S.authed=true; S.guest=false; S.guardian=null; setWelcome(); go('gallery'); toast('Google 계정으로 로그인했어요'); };
 $('gGuest').onclick=()=>enterGuest();
 function enterGuest(){ S.guest=true; if(!S.pets.length){ S.pets.push({name:'연탄이',type:'dog',breed:'믹스견',photos:[],rep:0,met:new Date(2020,4,8),where:'with',star:null,dog:{br:7,col:'#8A8A8A',pat:'chest',pc:'#FFF8EF',acc2:-1,eye:1},code:'AL-97ZP',demo:true}); }
-  S.promptDay=TODAY(); toIsland(null,true); setTimeout(()=>{ const b=document.createElement('div'); b.className='guest-bn'; b.id='guestBn'; b.textContent='예시 섬에 오신 걸 환영해요'; $('island').appendChild(b); },300); }
-function guestGate(){ page({title:'함께 기억하려면',sub:'둘러보기에서는 예시 섬을 볼 수 있어요.\n내 아이를 등록하거나 기록을 남기려면 로그인해 주세요.',
+  S.promptDay=TODAY(); toIsland(null,true); setTimeout(()=>{ const b=document.createElement('div'); b.className='guest-bn'; b.id='guestBn'; b.textContent='예시 섬에 오신 걸 환영해요'; $('island').appendChild(b); setTimeout(()=>{ b.style.transition='opacity .6s'; b.style.opacity='0'; setTimeout(()=>b.remove(),700); },2600); },300); }
+function guestGate(){ if(document.querySelector('.screen.pg.on.gate')) return; page({cls:'gate',title:'함께 기억하려면',sub:'둘러보기에서는 예시 섬을 볼 수 있어요.\n내 아이를 등록하거나 기록을 남기려면 로그인해 주세요.',
   primary:['Google로 시작하기',()=>{ S.guest=false; S.authed=true; S.pets=S.pets.filter(p=>!p.demo); $('guestBn')?.remove(); document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on','left')); NAV=['gallery']; $('gallery').classList.add('on'); setWelcome(); popAll(); }],
   link:['계속 둘러보기',()=>back()]}); }
-document.addEventListener('click',e=>{ if(!S.guest) return; const t=e.target.closest('#mail,.add-pill,#isles .pet,.pet-tag'); if(t){ e.stopPropagation(); e.preventDefault(); guestGate(); } },true);
+document.addEventListener('click',e=>{ if(!S.guest) return; const t=e.target.closest('.add-pill,#psAdd,#e1Write,.pc-addbar,#rgNext,#lvSave,#moodSave'); if(t){ e.stopPropagation(); e.preventDefault(); guestGate(); } },true);
 
 /* ---------- 03/04 사진 ---------- */
 $('picker').addEventListener('cancel',()=>{ page({title:'선택한 사진이 없어요',sub:'지금 사진이 없어도 괜찮아요.\n저장소에서 언제든 추가할 수 있어요.',primary:['사진 선택하기',()=>{ back(); setTimeout(()=>$('picker').click(),350); }],link:['사진 없이 계속하기',()=>{ back(); setTimeout(()=>openReg(),300); }]}); });
@@ -1431,3 +1431,5 @@ emoData=function(){ const now=new Date(), y=now.getFullYear(), mo=now.getMonth()
 /* ---------- 14 알림: 시간 표시 ---------- */
 { const od=openDiary; openDiary=function(){ od(); setTimeout(()=>document.querySelectorAll('#ntList .nt-it').forEach((b,i)=>{ if(!b.querySelector('.tm')){ const s=document.createElement('small'); s.className='tm'; s.style.display='block'; s.style.marginTop='4px'; s.textContent=['오늘 · 오전 9:00','오늘 · 오전 8:30','어제 · 오후 6:00'][i]||'최근'; (b.querySelector('span:last-child')||b).appendChild(s); } }),120); }; }
 { const oa=drawAI; drawAI=function(v){ oa(v); const t=document.querySelector('#dyAi .dy-t'); if(t&&!t.querySelector('.tm')) t.insertAdjacentHTML('beforeend',`<small class="tm" style="display:block;font:400 12px var(--sans);color:var(--muted);margin-top:2px">오늘 · ${new Date().getHours()<12?'오전':'오후'} ${(new Date().getHours()%12)||12}:00</small>`); }; }
+{ const w=(f)=>function(...a){ if(S.guest){ guestGate(); return; } return f.apply(this,a); };
+  openReg=w(openReg); writeJ=w(writeJ); newAlbum=w(newAlbum); openMood=w(openMood); myProfile=w(myProfile); inviteIn=w(inviteIn); }
