@@ -1252,6 +1252,14 @@ textarea.f-in{height:170px;padding:16px;text-align:left;line-height:1.6;resize:n
 .cm-dd span{flex:1;text-align:center}
 .cm-list{top:calc(var(--sat) + 198px)!important}
 .cm-ovh{display:none}
-.cm-tg>*{visibility:hidden}.cm-tg{width:70px!important;height:110px!important;transform:translate(-50%,-20%)!important}
-.cm-ov{top:calc(var(--sat) + 250px);transform:scale(1.28);transform-origin:50% 30%}
+.cm-tg>*{visibility:hidden}
+.cm-ov{top:calc(var(--sat) + 230px);transform:scale(1.1);transform-origin:50% 30%}
 #addPet{display:none!important}
+
+/* 휴대폰·설치 앱: 화면 전체를 채움 (폭 402 기준으로 맞추고 높이는 기기에 맞춤) */
+html.full{--sat:max(14px,calc(env(safe-area-inset-top) / var(--fit)));--sab:max(6px,calc(env(safe-area-inset-bottom) / var(--fit)))}
+html.full .app{left:0!important;top:0!important;width:402px!important;height:var(--apph)!important;transform:scale(var(--fit))!important;transform-origin:0 0!important;border-radius:0!important;box-shadow:none!important}
+html.full,html.full body{background:#FAF6F0}
+/* 커뮤니티: 돌탑 표시·안내 다시 보이게 */
+.cm-tg>*{visibility:visible!important}
+.cm-ovh{display:block!important;top:244px!important;font-size:13px!important}

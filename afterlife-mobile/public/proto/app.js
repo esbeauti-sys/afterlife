@@ -1490,3 +1490,4 @@ account=function(){ if(S.authed){ return page({title:'계정',html:'<div class="
     second:['로그아웃',()=>{ S.authed=false; back(); toast('로그아웃했어요'); }], link:['돌아가기',()=>back()]}); }
   page({title:'계정',html:'<div class="info"><b>로그인 없이 사용하고 있어요</b><small>기록은 이 기기에만 남아 있어요.</small></div><p class="pg-s">Google 계정으로 로그인하면\n다른 기기에서도 기록을 이어 볼 수 있어요.</p>',
     primary:['Google로 로그인하기',()=>{ S.authed=true; back(); toast('Google 계정으로 로그인했어요'); }], link:['돌아가기',()=>back()]}); };
+myProfile=function(){ openProfile(); go('profile'); };
