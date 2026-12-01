@@ -6,7 +6,7 @@ function skyOf(){ const m=D.moods[TODAY()]; const hr=new Date().getHours(); if(m
 SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add('home-s'); body.remove();
   const P=pet(); const sky=skyOf();
   el.insertAdjacentHTML('afterbegin',`<div class="hm-sky" style="background-image:url(img/bg-${sky}.jpg)"></div><div class="hm-cl c1"></div><div class="hm-cl c2"></div>${D.moods[TODAY()]&&D.moods[TODAY()].w==='rain'?'<div class="hm-rain"></div>':''}`);
-  $('.hd',el).innerHTML=`<button class="hm-pet" ${D.pets.length>1?'':'disabled'}>${P?`<span class="pet-av" style="width:30px;height:30px;padding:3px 2px 1px">${petL(P.look)}</span><b>${esc(P.name)}</b>${D.pets.length>1?IC.chevD:''}`:''}</button><img class="hm-logo" src="img/logo-s.png" alt="AFTER LIFE"><div class="sp"></div>${bellBtn()}`;
+  $('.hd',el).innerHTML=`${P?'':'<span style="width:42px"></span>'}<button class="hm-pet" ${P?'':'hidden'} ${D.pets.length>1?'':'disabled'}>${P?`<span class="pet-av" style="width:30px;height:30px;padding:3px 2px 1px">${petL(P.look)}</span><b>${esc(P.name)}</b>${D.pets.length>1?IC.chevD:''}`:''}</button><img class="hm-logo" src="img/logo-s.png" alt="AFTER LIFE"><div class="sp"></div>${bellBtn()}`;
   wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
   const stageEl=h(`<div class="hm-stage"><div class="hm-date">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${DOW[new Date().getDay()]}요일</div>
     ${P?`<div class="hm-dd">${P.met?`${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째`:`${esc(P.name)}의 섬`}</div>`:''}
@@ -28,7 +28,7 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
   drawCard(); el._refresh=()=>replaceAll('home',null,false);
   if(P){ const seen=D.aiSeen===TODAY(); const ab=h(`<button class="hm-ai"><span class="ai-kp"><img src="img/keeper.png" alt=""></span>섬지기의 오늘 추천${seen?'':'<i></i>'}</button>`); el.appendChild(ab);
     ab.onclick=()=>{ D.aiSeen=TODAY(); save(); const d=$('i',ab); d&&d.remove(); aiSheet(); }; requestAnimationFrame(()=>el.style.setProperty('--cardh',card.offsetHeight+'px')); }
-  if(!P){ stageEl.insertAdjacentHTML('beforeend','<div class="empty" style="position:absolute;left:0;right:0;top:420px"><b>섬이 아이를 기다려요</b><p>설정에서 우리 아이를 등록해 주세요.</p></div>'); card.remove(); }
+  if(!P){ const em=h('<div class="hm-empty"><b>섬이 아이를 기다려요</b><p>우리 아이를 등록하면 이 섬에서<br>함께한 시간을 모아 갈 수 있어요.</p><button class="btn">우리 아이 등록하기</button></div>'); el.appendChild(em); $('.btn',em).onclick=()=>push('reg',{add:true}); card.remove(); }
   return el; };
 function say(b,P){ const L=PET_LINES[P.state==='star'?'star':'with']; b.textContent=L[Math.floor(Math.random()*L.length)]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 function petTap(pe,P){ anim($('.pv',pe),[{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.04,.96)'},{transform:'translateY(0) scale(.98,1.03)'},{transform:'none'}],{duration:560,fill:'none'});

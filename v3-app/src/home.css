@@ -58,3 +58,6 @@
 .md-grid button.on b{color:var(--text)}
 .nt.new::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-radius:50%;background:#E07B5F;margin-top:-3px}
 .nt .ic svg{width:20px;height:20px}
+.hm-empty{position:absolute;left:16px;right:16px;bottom:calc(var(--sab) + 92px);z-index:5;padding:22px 20px 18px;border-radius:22px;background:rgba(255,254,251,.95);box-shadow:var(--sh-2);text-align:center;animation:fadeUp .6s var(--ease) .2s both}
+.hm-empty b{display:block;font:500 19px var(--serif)}
+.hm-empty p{font:500 13.5px/1.6 var(--sans);color:var(--muted);margin:6px 0 16px}
