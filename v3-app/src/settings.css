@@ -1,0 +1,25 @@
+.st-pf{display:flex;align-items:center;gap:14px;width:calc(100% - 32px);margin:6px 16px 0;padding:16px 18px;text-align:left}
+.st-pf div{flex:1;min-width:0}
+.st-pf b{display:block;font:500 19px var(--serif)}
+.st-pf small{display:block;font:500 13px var(--sans);color:var(--muted);margin-top:4px}
+.st-act{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 16px 0;padding:6px 0}
+.st-act button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;border-radius:14px}
+.st-act button+button{border-left:1px solid var(--line);border-radius:0}
+.st-act b{font:500 20px var(--serif)}.st-act small{font:600 12px var(--sans);color:var(--muted)}
+.grp .row .pet-av{width:44px;height:44px}
+.st-ver{text-align:center;font:500 12px var(--sans);color:var(--muted);margin:26px 0 0}
+.pf-top{display:flex;justify-content:center;padding:18px 0 22px}
+.pf-top .av{box-shadow:0 0 0 5px var(--surface),var(--sh-2)}
+.pf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pf-grid button{display:grid;place-items:center;padding:6px;border-radius:50%;aspect-ratio:1}
+.pf-grid .av{width:100%;height:100%;transition:.2s}
+.pf-grid button.on .av{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--sel-bd)}
+.pi-hero{position:relative;height:230px;margin:0 16px;border-radius:26px;background:radial-gradient(circle at 50% 120%,#F7D8C8 0,#FBE9E0 60%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:28px}
+.pi-pv{height:150px;width:200px;display:flex;align-items:flex-end}
+.pi-lk{position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 9px;border-radius:17px;background:rgba(255,254,251,.92);font:700 12.5px var(--sans);box-shadow:var(--sh-1)}
+.pi-lk svg{width:18px;height:18px}
+.pi-code{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:12px 12px 12px 18px;border-radius:14px;background:var(--info)}
+.pi-code b{font:800 20px var(--sans);letter-spacing:2px}
+.pi-code .btn svg,.sh svg{width:18px;height:18px}
+.info-b{display:flex;gap:10px;padding:14px 16px;border-radius:14px;background:var(--info);font:500 13px/1.7 var(--sans);color:var(--text-2);margin-top:12px}
+.info-b svg{width:18px;height:18px;flex:none;margin-top:2px}
