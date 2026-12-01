@@ -71,10 +71,10 @@
 .rp-add svg{width:26px;height:26px}
 
 /* ---------- arrival ---------- */
-.arrive{background:none}
+.arrive{background:none;--hz:max(52%,calc(var(--sat) + 380px))}
 .ar-sky{position:absolute;inset:0;background:linear-gradient(#F9E2D6,#FBEBE2 55%)}
-.ar-sea{position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(#C9D9E5,#B7CAD9);animation:fadeUp 1s ease both}
-.ar-isl{position:absolute;left:0;right:0;top:calc(var(--sat) + 210px);display:flex;justify-content:center;animation:isl 1.2s var(--ease) .2s both}
+.ar-sea{position:absolute;left:0;right:0;bottom:0;top:var(--hz);background:linear-gradient(#C9D9E5,#B7CAD9);animation:fadeUp 1s ease both}
+.ar-isl{position:absolute;left:0;right:0;top:calc(var(--hz) - 166px);display:flex;justify-content:center;animation:isl 1.2s var(--ease) .2s both}
 @keyframes isl{from{transform:translateY(80px);opacity:0}}
 .ar-isl img{width:380px}
 .ar-pet{position:absolute;left:96px;top:46px;width:100px;height:100px;display:flex;align-items:flex-end;animation:drop 1s cubic-bezier(.3,1.5,.5,1) 1.1s both}
