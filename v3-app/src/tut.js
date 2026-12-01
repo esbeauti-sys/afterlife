@@ -6,7 +6,7 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   const ST=[
     {t:`안녕하세요, 저는 이 바다의 <b>섬지기</b>예요.\nAFTER LIFE는 ${esc(nm)}${J.wa(nm)} 함께한 시간을 천천히 기억하는 섬이에요. 섬들을 짧게 소개해 드릴게요.`,go:'둘러보기 시작'},
     {sel:'.hm-isl',pad:-6,t:`가운데 섬은 <b>${esc(nm)}의 섬</b>이에요.\n${esc(nm)}${J.eul(nm)} 눌러 보면 추억 재생, 앨범, 모습 꾸미기를 바로 열 수 있어요.`},
-    {sel:'.hk-card',pad:6,t:`저는 여기서 기다릴게요. 하루에 한 번 <b>마음의 날씨</b>를 남겨 주시면\n기록을 읽고 <b>오늘 해 볼 일</b>을 골라 드려요.`},
+    {t:`하루에 한 번 <b>마음의 날씨</b>를 남겨 주세요.\n기록을 읽고 섬 아래에서 <b>오늘 해 볼 일</b>을 골라 드릴게요.`},
     {sel:'#tabbar [data-k=comm]',pad:6,t:`<b>커뮤니티</b>는 함께 기억하는 섬이에요.\n다른 보호자들과 이야기를 나누고 서로에게 꽃을 남길 수 있어요.`},
     {sel:'#tabbar [data-k=store]',pad:6,t:`<b>저장소</b>에는 사진과 앨범이 모여요.\n추억 재생으로 함께한 순간을 다시 꺼내 볼 수 있어요.`},
     {sel:'#tabbar [data-k=emo]',pad:6,t:`<b>감정 기록</b>에서는 달력으로 한 달의 마음을 돌아보고, 나에게만 보이는 글을 남길 수 있어요.`},
@@ -14,7 +14,7 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   ];
   let i=0; const app=$('#app');
   const ov=h(`<div class="tut"><div class="tut-dim"></div><div class="tut-spot"></div><div class="tut-box"><div class="tut-card"><span class="tut-tag">섬지기</span><p class="tut-tx"></p><div class="tut-ft"><span class="sp" style="flex:1"></span><button class="tut-sk">건너뛰기</button><button class="tut-go"></button></div></div><div class="tut-kp"><i class="tut-glow"></i><img src="img/keeper.png" alt="섬지기"></div></div></div>`);
-  app.appendChild(ov); $('#tabbar').style.zIndex=30;
+  app.appendChild(ov); app.classList.add('tut-on'); $('#tabbar').style.zIndex=30;
   const k=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fit'))||1;
   const draw=()=>{ const s=ST[i]; const spot=$('.tut-spot',ov), dim=$('.tut-dim',ov), box=$('.tut-box',ov);
     $('.tut-tx',ov).innerHTML=s.t.replace(/\n/g,'<br>');
@@ -28,7 +28,7 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
         box.style.bottom=above?(AH-y+(s.sel.includes('tabbar')?30:22))+'px':(AH-(y+hh)-ch-26)+'px'; }
     else { spot.style.opacity=0; dim.style.opacity=1; box.classList.remove('top','below'); box.style.bottom=''; }
     const c=$('.tut-card',ov); anim(c,[{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:320,fill:'none'}); };
-  const done=()=>{ D.tutDone=1; save(); anim(ov,[{opacity:1},{opacity:0}],{duration:260}).then(()=>ov.remove()); };
+  const done=()=>{ D.tutDone=1; save(); app.classList.remove('tut-on'); anim(ov,[{opacity:1},{opacity:0}],{duration:260}).then(()=>ov.remove()); };
   $('.tut-go',ov).onclick=()=>{ if(ST[i].last) return done(); i++; draw(); };
   $('.tut-sk',ov).onclick=done;
   anim(ov,[{opacity:0},{opacity:1}],{duration:360,fill:'none'}); setTimeout(draw,30); }

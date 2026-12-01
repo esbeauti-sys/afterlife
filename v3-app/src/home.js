@@ -8,8 +8,8 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
   el.insertAdjacentHTML('afterbegin',`<div class="hm-sky" style="background-image:url(img/bg-${sky}.jpg)"></div><div class="hm-cl c1"></div><div class="hm-cl c2"></div>${tm&&tm.w==='rain'?'<div class="hm-rain"></div>':''}`);
   $('.hd',el).innerHTML=`<span style="width:42px"></span><img class="hm-logo" src="img/logo-s.png" alt="AFTER LIFE"><div class="sp"></div>${bellBtn()}`;
   wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
-  const stageEl=h(`<div class="hm-stage"><div class="hm-date">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${DOW[new Date().getDay()]}요일${tm?`<button class="hm-tm"><img src="${W[tm.w].img}" alt="">${W[tm.w].label}</button>`:''}</div>
-    ${P?`<div class="hm-dd">${P.met?`${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째`:`${esc(P.name)}의 섬`}</div>`:''}
+  const stageEl=h(`<div class="hm-stage"><div class="hm-date">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${DOW[new Date().getDay()]}요일</div>
+    ${P&&P.met?`<div class="hm-dd">${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째</div>`:''}
     <div class="hm-isl"><img src="img/isl1.png" alt=""><div class="hm-pets"></div></div></div>`);
   el.appendChild(stageEl);
   const pets=$('.hm-pets',stageEl);
@@ -17,17 +17,11 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
     pe.onclick=()=>{ if(i!==D.cur){ D.cur=i; save(); replaceAll('home',null,false); return; } petTap(pe,p); }; pets.appendChild(pe); });
   if(P){ const b=h(`<div class="hm-say"></div>`); pets.appendChild(b); const pos=SPOTS[D.cur%4]; b.style.left=(pos[0]+50)+'px'; b.style.top=(pos[1]-46)+'px'; say(b,P); el._say=()=>say(b,P);
     if(!D.petTapped){ pets.appendChild(h(`<div class="hm-hint" style="left:${pos[0]+48}px;top:${pos[1]+104}px"><span class="hm-hand">${IC.hand}</span>${esc(P.name)}${J.eul(P.name)} 눌러 보세요</div>`)); } }
-  const tmb=$('.hm-tm',stageEl); if(tmb) tmb.onclick=()=>dayDetail(TODAY());
-  if(P){ const kc=h(`<div class="hm-keeper"><img class="hk-img" src="img/keeper.png" alt="섬지기"><div class="hk-card"><span class="tut-tag hk-tag">섬지기</span><div class="hk-body"></div></div></div>`); el.appendChild(kc);
-    const kb=$('.hk-body',kc); const load=t=>`<p class="hk-q">${t}</p><div class="hk-todo"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`;
-    const draw=async(force)=>{ if(!D.moods[TODAY()]){ kb.innerHTML=`<p class="hk-q">오늘 마음의 날씨는 어떤가요?<small>남겨 주시면 오늘 해 볼 일을 골라 드릴게요.</small></p><div class="hm-q">${WK.map(k=>`<button data-w="${k}"><img src="${W[k].img}" alt=""><span>${W[k].label}</span></button>`).join('')}</div>`;
-        kb.onclick=e=>{ const x=e.target.closest('[data-w]'); if(x) moodSheet(TODAY(),x.dataset.w); }; return; }
-      kb.onclick=null; kb.innerHTML=load(force?'다른 일을 골라 보고 있어요…':'기록을 천천히 읽고 있어요…');
-      const v=await aiRecs(force); if(!kb.isConnected) return;
-      kb.innerHTML=`<p class="hk-q"></p><div class="hk-ttl">오늘 해 볼 일</div><div class="hk-todo">${v.todos.map((t,i)=>`<button data-i="${i}"><span class="ic">${IC[AIACT[t.action].ic]||IC.sparkle}</span><b></b>${IC.chev}</button>`).join('')}</div><button class="hk-re">${IC.refresh}다른 추천 받기</button>`;
-      $('.hk-q',kb).textContent=v.greeting||''; $$('.hk-todo button',kb).forEach(x=>{ const t=v.todos[+x.dataset.i]; $('b',x).textContent=t.title; x.onclick=()=>AIACT[t.action].go(); });
-      $('.hk-re',kb).onclick=()=>draw(true); };
-    draw(); }
+  if(P){ const kc=h(`<button class="hm-keeper"><span class="hk-av"><img src="img/keeper.png" alt=""></span><span class="hk-tx"><small>섬지기</small><b></b></span><span class="hk-go"></span></button>`); el.appendChild(kc);
+    const b=$('b',kc), go=$('.hk-go',kc);
+    if(!D.moods[TODAY()]){ b.textContent='오늘 마음의 날씨를 알려 주세요'; go.innerHTML=`<img src="${W.sun.img}" alt=""><img src="${W.moon.img}" alt="">`; kc.onclick=()=>moodSheet(TODAY()); }
+    else { b.textContent='오늘 해 볼 일을 골라 두었어요'; go.innerHTML=`<i>3</i>${IC.chevR}`; kc.onclick=()=>aiSheet();
+      aiRecs().then(v=>{ if(kc.isConnected&&v.greeting) b.textContent=v.greeting; }); } }
   else { const em=h('<div class="hm-empty"><b>섬이 아이를 기다려요</b><p>우리 아이를 등록하면 이 섬에서<br>함께한 시간을 모아 갈 수 있어요.</p><button class="btn">우리 아이 등록하기</button></div>'); el.appendChild(em); $('.btn',em).onclick=()=>push('reg',{add:true}); }
   el._refresh=()=>replaceAll('home',null,false);
   return el; };
