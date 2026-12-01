@@ -27,8 +27,8 @@ const IC={
   more:S('<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>'),
   plus:S('<path d="M12 5v14M5 12h14"/>'),
   pen:S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
-  flower:S('<circle cx="12" cy="10" r="2.4"/><path d="M12 7.6c0-2.6 3.6-3.2 3.6-.4 2.6-1 4 2.3 1.6 3.2 2.3 1.4.4 4.4-1.8 3-.3 2.6-3.6 2.6-3.4 0-2.2 1.4-4.2-1.6-1.8-3-2.4-.9-1-4.2 1.6-3.2 0-2.8 3.6-2.2 3.6.4"/><path d="M12 16v5M12 19c-1.6-.2-2.8-1-3.4-2.2"/>'),
-  flowerF:`<svg viewBox="0 0 24 24"><path fill="#F2B37E" stroke="#C97C4C" stroke-width="1.2" stroke-linejoin="round" d="M12 7.6c0-2.6 3.6-3.2 3.6-.4 2.6-1 4 2.3 1.6 3.2 2.3 1.4.4 4.4-1.8 3-.3 2.6-3.6 2.6-3.4 0-2.2 1.4-4.2-1.6-1.8-3-2.4-.9-1-4.2 1.6-3.2 0-2.8 3.6-2.2 3.6.4z"/><circle cx="12" cy="10.2" r="2.1" fill="#FCE7A8" stroke="#C97C4C" stroke-width="1"/><path d="M12 16v5" stroke="#8FA372" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  flower:S('<path d="M12 6.2c.2-3 4.4-3.4 4.4-.1 3-1.2 4.7 2.7 1.9 3.8 2.7 1.6.5 5.2-2.1 3.6-.4 3-4.3 3-4.2 0-2.6 1.6-4.9-2-2.1-3.6-2.8-1.1-1.1-5 1.9-3.8 0-3.3 4.2-2.9 4.2.1z"/><circle cx="12" cy="10.2" r="2.3"/>'),
+  flowerF:`<svg viewBox="0 0 24 24"><path fill="#F2B37E" stroke="#C97C4C" stroke-width="1.3" stroke-linejoin="round" d="M12 6.2c.2-3 4.4-3.4 4.4-.1 3-1.2 4.7 2.7 1.9 3.8 2.7 1.6.5 5.2-2.1 3.6-.4 3-4.3 3-4.2 0-2.6 1.6-4.9-2-2.1-3.6-2.8-1.1-1.1-5 1.9-3.8 0-3.3 4.2-2.9 4.2.1z"/><circle cx="12" cy="10.2" r="2.3" fill="#FCE7A8" stroke="#C97C4C" stroke-width="1.1"/></svg>`,
   chat:S('<path d="M4 12a8 7 0 1 1 3.4 5.7L4 19l1.1-3.2A6.8 6.8 0 0 1 4 12z"/>'),
   mark:S('<path d="M7 4h10v16l-5-3.6L7 20z"/>'),
   markF:'<svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z" fill="#D99B82" stroke="#B9765D" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -60,10 +60,11 @@ const IC={
   music:S('<path d="M9 17V6l10-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>'),
   refresh:S('<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v4.5h-4.5"/>'),
   sort:S('<path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/>'),
+  hand:S('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a5 5 0 0 1-3.9-1.9L5 15.3a1.6 1.6 0 0 1 2.4-2L9 15"/>'),
   phone:S('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>'),
 };
 const TABI={
-  set:'<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2.6h3.4l.6 2.6 1.6.7 2.3-1.4 2.4 2.4-1.4 2.3.7 1.6 2.6.6v3.4l-2.6.6-.7 1.6 1.4 2.3-2.4 2.4-2.3-1.4-1.6.7-.6 2.6h-3.4l-.6-2.6-1.6-.7-2.3 1.4-2.4-2.4 1.4-2.3-.7-1.6-2.6-.6v-3.4l2.6-.6.7-1.6-1.4-2.3 2.4-2.4 2.3 1.4 1.6-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>',
+  set:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M11.2 3.2a1.3 1.3 0 0 1 1.6 0l8 6.4c.9.7.4 2.1-.7 2.1H19v7.1a2 2 0 0 1-2 2h-3.2v-5h-3.6v5H7a2 2 0 0 1-2-2v-7.1H3.9c-1.1 0-1.6-1.4-.7-2.1z"/></svg>',
   comm:'<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.5c4.9 0 8.6 3.2 8.6 7.4s-3.7 7.4-8.6 7.4c-1 0-2-.1-2.9-.4L5 20l.9-3.6C4.3 15 3.4 13 3.4 10.9 3.4 6.7 7.1 3.5 12 3.5zM8.3 9.7a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm3.7 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm3.7 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.6" rx="4.6" ry="3.9"/><ellipse cx="6.1" cy="10.6" rx="1.9" ry="2.4" transform="rotate(-18 6.1 10.6)"/><ellipse cx="9.6" cy="6.9" rx="1.9" ry="2.5" transform="rotate(-6 9.6 6.9)"/><ellipse cx="14.4" cy="6.9" rx="1.9" ry="2.5" transform="rotate(6 14.4 6.9)"/><ellipse cx="17.9" cy="10.6" rx="1.9" ry="2.4" transform="rotate(18 17.9 10.6)"/></svg>',
   store:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h4.1l2 2.2h7.5A2.2 2.2 0 0 1 21 9.4v8.4a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 17.8z"/></svg>',
@@ -128,7 +129,7 @@ function replaceAll(name,params,fade=true){ const old=NAV.stack.slice(); NAV.sta
   if(fade) anim(el,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320}).then(()=>el.getAnimations().forEach(a=>a.cancel()));
   old.forEach(o=>{ if(fade) anim(o.el,[{opacity:1},{opacity:0}],{duration:200}).then(()=>o.el.remove()); else o.el.remove(); }); el._shown&&el._shown(); return el; }
 function refreshTop(){ const t=topS(); if(t&&t.el._refresh) t.el._refresh(); }
-const TABS=[['set','설정'],['comm','커뮤니티'],['home','나의 섬'],['store','저장소'],['emo','감정 기록']];
+const TABS=[['set','우리 집'],['comm','커뮤니티'],['home','나의 섬'],['store','저장소'],['emo','감정 기록']];
 function tab(k){ NAV.tab=k; replaceAll(k); }
 function buildTabbar(){ const tb=$('#tabbar'); tb.innerHTML='<i class="blob"></i>'+TABS.map(([k,n])=>`<button data-k="${k}" aria-label="${n}">${TABI[k]}<span>${n}</span></button>`).join('');
   tb.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k===NAV.tab&&NAV.stack.length===1){ const bd=$('.body',topS().el); bd&&bd.scrollTo({top:0,behavior:'smooth'}); return; } NAV.tab=k; placeBlob(true); setTimeout(()=>tab(k),180); }; }
@@ -175,3 +176,20 @@ async function shareText(o){ if(navigator.share){ try{ await navigator.share(o);
 
 /* ---------- notifications ---------- */
 function notify(type,txt,go,silent){ D.noti.unshift({id:uid(),type,txt,at:Date.now(),read:false,go}); D.noti=D.noti.slice(0,60); save(); updateBells(); if(!silent&&D.set.comm) toast(txt); }
+
+/* ---------- 날짜 고르기 (우리 톤 달력 시트) ---------- */
+function datePick({title='날짜 고르기',value='',max=TODAY(),clear=''}={}){ return new Promise(res=>{ let sel=value||'', base=kd(value||max); let y=base.getFullYear(), m=base.getMonth(), mode='d';
+  const b=h('<div class="dp"></div>'); const ok=h(`<div class="dp-ft">${clear?`<button class="btn sec cl">${esc(clear)}</button>`:''}<button class="btn ok">이 날로 할게요</button></div>`);
+  const s=sheet({title,body:b,foot:ok,onClose:()=>res(done?out:undefined)}); let done=false, out;
+  const draw=()=>{ const mx=kd(max), canNext=new Date(y,m+1,1)<=mx;
+    if(mode==='y'){ const ys=[]; for(let k=mx.getFullYear();k>=mx.getFullYear()-30;k--) ys.push(k); b.innerHTML=`<div class="dp-ys">${ys.map(k=>`<button class="${k===y?'on':''}" data-y="${k}">${k}년</button>`).join('')}</div>`;
+      $$('[data-y]',b).forEach(x=>x.onclick=()=>{ y=+x.dataset.y; if(new Date(y,m,1)>mx) m=mx.getMonth(); mode='d'; draw(); }); const on=$('.dp-ys .on',b); on&&on.scrollIntoView({block:'center'}); return; }
+    const first=new Date(y,m,1).getDay(), n=new Date(y,m+1,0).getDate(); let g=''; for(let i=0;i<first;i++) g+='<span></span>';
+    for(let d=1;d<=n;d++){ const k=ymd(new Date(y,m,d)); g+=`<button data-k="${k}" class="${k===sel?'on':''} ${k===TODAY()?'td':''}" ${k>max?'disabled':''}>${d}</button>`; }
+    b.innerHTML=`<div class="dp-hd"><button class="ib pv">${IC.chevL}</button><button class="dp-ym">${y}년 ${m+1}월 ${IC.chevD}</button><button class="ib nx" ${canNext?'':'disabled'}>${IC.chevR}</button></div><div class="em-wk">${DOW.map((d,i)=>`<span class="${i===0?'su':''}">${d}</span>`).join('')}</div><div class="dp-days">${g}</div>`;
+    $('.pv',b).onclick=()=>{ m--; if(m<0){ m=11; y--; } draw(); }; $('.nx',b).onclick=()=>{ if(!canNext) return; m++; if(m>11){ m=0; y++; } draw(); };
+    $('.dp-ym',b).onclick=()=>{ mode='y'; draw(); };
+    $$('.dp-days button',b).forEach(x=>x.onclick=()=>{ sel=x.dataset.k; draw(); $('.ok',ok).disabled=false; }); $('.ok',ok).disabled=!sel; };
+  $('.ok',ok).onclick=()=>{ done=true; out=sel; s.close(); }; const cl=$('.cl',ok); if(cl) cl.onclick=()=>{ done=true; out=''; s.close(); };
+  draw(); }); }
+function dateBtn(value,ph='날짜를 골라 주세요'){ return `<button type="button" class="in dbtn ${value?'':'ph'}">${IC.cal}<span>${value?fmtD(value):esc(ph)}</span></button>`; }

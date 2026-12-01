@@ -53,11 +53,11 @@ SCREENS.month=(prm)=>{ let y=prm.y, m=prm.m; const {el,body}=scr({title:'한 달
     const order=WK.slice().sort((a,b)=>c[b]-c[a]); const pos=[[200,128],[300,236],[98,250],[206,330]];
     const bub=(tot?order:['sun','moon','cloud','rain']).map((k,i)=>{ const sz=tot?(c[k]?Math.round(84+110*Math.sqrt(c[k]/tot)):58):[136,100,94,76][i]; return `<div class="mb ${tot&&!c[k]?'z':''} ${tot?'':'ghost'}" style="width:${sz}px;height:${sz}px;left:${pos[i][0]-sz/2}px;top:${pos[i][1]-sz/2}px;animation-delay:${-i*1.4}s"><img src="${W[k].img}" alt="">${tot&&c[k]?`<b>${c[k]}</b>`:''}</div>`; }).join('');
     const top=order[0];
-    body.innerHTML=`<div class="mo-hd"><button class="ib pv">${IC.chevL}</button><div><small>${y}년 ${m+1}월</small><h2 class="h2">${tot?`${W[top].adj} 날이 가장 많았어요`:'아직 남긴 마음이 없어요'}</h2></div><button class="ib nx" ${isNow?'disabled':''}>${IC.chevR}</button></div>
-      <div class="mo-bub">${bub}</div>
+    body.innerHTML=`<div class="mo-hd"><div><small>${y}년 ${m+1}월</small><h2 class="h2">${tot?`${W[top].adj} 날이 가장 많았어요`:'아직 남긴 마음이 없어요'}</h2></div></div>
+      <div class="mo-bub">${bub}<button class="ib mo-ar mo-l" aria-label="지난달">${IC.chevL}</button><button class="ib mo-ar mo-r" aria-label="다음 달" ${isNow?'disabled':''}>${IC.chevR}</button></div>
       ${tot?`<div class="mo-st"><div><b>${tot}</b><small>날씨를 남긴 날</small></div><div><b>${jn}</b><small>글을 쓴 날</small></div><div><b>${Math.round(tot/new Date(y,m+1,0).getDate()*100)}%</b><small>기록한 비율</small></div></div>
         <div class="sec-t">지난달과 비교하면</div><div class="grp">${WK.map(k=>{ const d=c[k]-pc[k]; return `<div class="row"><span class="ic" style="background:#FBF1E8"><img src="${W[k].img}" alt="" style="width:26px;height:26px;object-fit:contain"></span><span class="tx"><b>${W[k].label}</b><small>${pm+1}월 ${pc[k]}일 → ${m+1}월 ${c[k]}일</small></span><span class="mo-d ${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}일</span></div>`; }).join('')}</div>`
       :`<div class="empty" style="padding-top:10px"><p>하루 한 번 마음의 날씨를 남기면<br>이곳에 비눗방울로 모여요.</p>${isNow?'<button class="btn sm go" style="margin:18px auto 0">오늘의 마음 남기기</button>':''}</div>`}<div style="height:40px"></div>`;
-    $('.pv',body).onclick=()=>{ m--; if(m<0){ m=11; y--; } draw(); }; $('.nx',body).onclick=()=>{ if(isNow) return; m++; if(m>11){ m=0; y++; } draw(); };
+    $('.mo-l',body).onclick=()=>{ m--; if(m<0){ m=11; y--; } draw(); }; $('.mo-r',body).onclick=()=>{ if(isNow) return; m++; if(m>11){ m=0; y++; } draw(); };
     const g=$('.go',body); if(g) g.onclick=()=>moodSheet(TODAY()); };
   draw(); el._refresh=draw; return el; };

@@ -16,28 +16,36 @@ const AIACT={
 function aiDigest(){ const P=pet(); const days=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const k=ymd(d); const m=D.moods[k], j=D.journal[k]; if(m||j) days.push({date:k,weather:m?W[m.w].label:null,line:m&&m.line||'',journal:j?j.body.slice(0,120):''}); }
   return {pet:P?{name:P.name,species:P.species==='etc'?(P.etc||'다른 친구'):P.species==='cat'?'고양이':'강아지',state:P.state==='star'?'무지개다리를 건넘':'함께 지내는 중',daysTogether:P.met?dday(P.met):null,starDate:P.starDate||null}:null,
     recent:days, albums:D.albums.length, photos:D.photos.length, myPosts:D.posts.filter(p=>p.u==='me').length, today:D.moods[TODAY()]?W[D.moods[TODAY()].w].label:null}; }
-function aiFallback(){ const P=pet(), nm=P?P.name:'아이', star=P&&P.state==='star'; const L=Object.entries(D.moods).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).map(x=>x[1].w);
-  const cnt={}; L.forEach(w=>cnt[w]=(cnt[w]||0)+1); const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; const heavy=(cnt.rain||0)+(cnt.moon||0)>=Math.max(2,L.length/2);
-  const today=D.moods[TODAY()]; const T=[];
-  if(!today) T.push({action:'mood',title:'오늘 마음의 날씨 남기기',why:'하루 한 번이면 마음의 흐름이 보이기 시작해요'});
-  if(heavy){ T.push({action:'journal',title:`${nm}에게 짧은 편지 쓰기`,why:'말로 꺼내는 것만으로도 조금 가벼워질 수 있어요'}); T.push({action:'rest',title:'따뜻한 차 한 잔과 쉬어 가기',why:'오늘은 애쓰지 않아도 괜찮아요'}); T.push({action:'comm',title:'같은 마음의 보호자 글 읽기',why:'혼자가 아니라는 걸 느낄 수 있어요'}); }
-  else { T.push({action:'play',title:`${nm}${J.wa(nm)}의 추억 다시 보기`,why:'좋았던 장면을 꺼내 보면 마음이 따뜻해져요'}); T.push({action:star?'journal':'walk',title:star?`오늘 떠오른 ${nm} 이야기 적기`:`${nm}${J.wa(nm)} 새로운 길 산책하기`,why:star?'작은 기억도 적어 두면 오래 남아요':'오늘의 순간이 또 하나의 추억이 돼요'}); T.push({action:'write',title:'커뮤니티에 오늘 이야기 남기기',why:'다른 보호자에게 작은 기쁨이 될 수 있어요'}); }
-  return {greeting:heavy?`요즘 ${nm} 생각이 많이 나는 날이 이어지고 있네요.`:`오늘도 ${nm}${J.ga(nm)} 기다리는 섬에 와 주셨네요.`,
-    insight:L.length?`최근 ${L.length}번의 기록 중 '${W[top].label}' 날이 가장 많았어요.`:'마음을 남기면 흐름을 함께 살펴 드릴게요.',todos:T.slice(0,3),src:'basic'}; }
-async function aiRecs(force){ const key=TODAY()+'|'+JSON.stringify(D.moods[TODAY()]||{})+'|'+Object.keys(D.journal).length; if(!force&&D.ai&&D.ai.key===key) return D.ai.v;
+const AIPOOL={
+  heavy:[['journal','{n}에게 짧은 편지 쓰기'],['rest','따뜻한 차 한 잔과 쉬어 가기'],['comm','같은 마음의 보호자 글 읽기'],['play','{n}의 사진 천천히 보기'],['walk','바깥 공기 10분 마시기'],['mood','지금 마음을 한 줄로 남기기'],['write','커뮤니티에 마음 털어놓기'],['rest','오늘은 일찍 잠자리에 들기'],['journal','고마웠던 순간 하나 적기']],
+  light:[['play','{n}{wa}의 추억 다시 보기'],['walk','{n}{wa} 새로운 길 산책하기'],['write','커뮤니티에 오늘 이야기 남기기'],['album','오늘 사진으로 앨범 엮기'],['comm','다른 보호자에게 꽃 보내기'],['journal','오늘 웃었던 순간 적어 두기'],['walk','좋아하는 간식 들고 나들이'],['album','예전 사진 다시 정리하기'],['journal','{n}에게 고맙다고 적기']],
+  star:[['journal','오늘 떠오른 {n} 이야기 적기'],['play','{n}{wa} 함께한 장면 다시 보기'],['comm','무지개다리 편지 읽어 보기'],['write','{n}에게 편지 남기기'],['walk','{n}{wa} 걷던 길 걸어 보기'],['rest','오늘은 마음을 쉬게 하기'],['album','{n}의 사진으로 앨범 만들기']]};
+function aiFallback(prev){ const P=pet(), nm=P?P.name:'아이', star=P&&P.state==='star'; const L=Object.entries(D.moods).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).map(x=>x[1].w);
+  const cnt={}; L.forEach(w=>cnt[w]=(cnt[w]||0)+1); const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; const tw=D.moods[TODAY()]&&D.moods[TODAY()].w;
+  const heavy=tw==='rain'||tw==='moon'||(cnt.rain||0)+(cnt.moon||0)>=Math.max(2,L.length/2);
+  const fill=t=>t.replace(/\{n\}/g,nm).replace(/\{wa\}/g,J.wa(nm));
+  let pool=(heavy?AIPOOL.heavy:AIPOOL.light).concat(star?AIPOOL.star:[]).map(([a,t])=>({action:a,title:fill(t)}));
+  const fresh=pool.filter(t=>!(prev||[]).includes(t.title)); if(fresh.length>=3) pool=fresh;
+  pool.sort(()=>Math.random()-.5); const T=[]; const used=new Set(); for(const t of pool){ if(used.has(t.action)&&pool.length>5) continue; used.add(t.action); T.push(t); if(T.length===3) break; }
+  if(!D.moods[TODAY()]) T.unshift({action:'mood',title:'오늘 마음의 날씨 남기기'});
+  const G=heavy?[`요즘 ${nm} 생각이 많이 나는 날이 이어지고 있네요.`,`오늘은 마음이 조금 무거운 날이네요.`,`그리운 마음이 큰 날엔 천천히 가도 괜찮아요.`]:[`오늘도 ${nm}${J.ga(nm)} 기다리는 섬에 와 주셨네요.`,`${W[tw||top||'sun'].adj} 하루, ${nm}${J.wa(nm)} 함께 보내 볼까요?`,`오늘 하루도 ${nm}의 이야기를 모아 봐요.`];
+  return {greeting:G[Math.floor(Math.random()*G.length)],insight:L.length?`최근 ${L.length}번의 기록 중 '${W[top].label}' 날이 가장 많았어요.`:'',todos:T.slice(0,3),src:'basic'}; }
+const aiKey=()=>JSON.stringify([TODAY(),D.moods,Object.entries(D.journal).map(([k,j])=>k+':'+j.updated)]).length+'|'+TODAY()+'|'+Object.keys(D.moods).length+'|'+Object.keys(D.journal).length+'|'+JSON.stringify(D.moods[TODAY()]||{})+'|'+Object.values(D.journal).reduce((a,j)=>Math.max(a,j.updated||0),0);
+async function aiRecs(force){ const key=aiKey(); if(!force&&D.ai&&D.ai.key===key) return D.ai.v; const prev=(D.ai&&D.ai.v&&D.ai.v.todos||[]).map(t=>t.title);
   let v=null; if(SAMPLE){ const prompt=`당신은 반려동물과 함께하거나 떠나보낸 보호자의 마음을 돌보는 앱 'AFTER LIFE'의 섬지기입니다. 아래 기록(JSON)을 읽고 오늘 하루를 위한 짧은 쪽지를 만드세요.
 규칙: 한국어, 따뜻하고 담백한 존댓말. 진단·훈계·과장 금지. 슬픔을 서둘러 극복하라고 하지 말 것. 기록에 없는 사실을 지어내지 말 것.
 자해나 극단적인 생각의 신호가 보이면 todos 첫 항목을 action "help"로 하고 전문 상담 연결을 부드럽게 권할 것.
-todos는 정확히 3개, action은 journal|mood|album|play|comm|write|walk|rest|help 중 하나, title은 20자 이내 행동 문장, why는 35자 이내.
-JSON만 출력: {"greeting":"40자 이내","insight":"기록에서 읽힌 흐름 한 문장(60자 이내)","todos":[{"action":"..","title":"..","why":".."}]}
-기록: ${JSON.stringify(aiDigest())}`;
-    try{ v=SAMPLE.json?await SAMPLE.json(prompt,{modelTier:'quick'}):JSON.parse((await SAMPLE(prompt,{modelTier:'quick'})).text.replace(/^[^{]*/,'').replace(/[^}]*$/,'')); if(!v||!Array.isArray(v.todos)) throw 0; v.todos=v.todos.filter(t=>AIACT[t.action]).slice(0,3); v.src='ai'; }catch(e){ v=null; } }
-  if(!v||!v.todos.length) v=aiFallback(); D.ai={key,v}; save(); return v; }
+todos는 정확히 3개, action은 journal|mood|album|play|comm|write|walk|rest|help 중 하나, title은 18자 이내의 구체적인 행동 문장.${prev.length?`\n이전에 추천한 것(${prev.join(', ')})과는 겹치지 않는 새로운 제안을 할 것.`:''}
+JSON만 출력: {"greeting":"36자 이내","insight":"기록에서 읽힌 흐름 한 문장(50자 이내)","todos":[{"action":"..","title":".."}]}
+기록: ${JSON.stringify(aiDigest())}
+변형 번호: ${Math.floor(Math.random()*1e6)}`;
+    try{ v=SAMPLE.json?await SAMPLE.json(prompt,{modelTier:'quick',cache:false}):JSON.parse((await SAMPLE(prompt,{modelTier:'quick',cache:false})).text.replace(/^[^{]*/,'').replace(/[^}]*$/,'')); if(!v||!Array.isArray(v.todos)) throw 0; v.todos=v.todos.filter(t=>AIACT[t.action]).slice(0,3); v.src='ai'; }catch(e){ v=null; } }
+  if(!v||!v.todos.length) v=aiFallback(prev); D.ai={key,v}; save(); return v; }
 function aiCardHTML(v){ return `<div class="ai-hd"><span class="ai-kp"><img src="img/keeper.png" alt=""></span><div><small>섬지기의 쪽지</small><b></b></div></div><p class="ai-in"></p>
-  <div class="ai-todos">${v.todos.map((t,i)=>{ const a=AIACT[t.action]; return `<button class="ai-t" data-i="${i}"><span class="ic">${IC[a.ic]||IC.sparkle}</span><span class="tx"><b></b><small></small></span>${IC.chev}</button>`; }).join('')}</div>
+  <div class="ai-todos">${v.todos.map((t,i)=>{ const a=AIACT[t.action]; return `<button class="ai-t" data-i="${i}"><span class="ic">${IC[a.ic]||IC.sparkle}</span><span class="tx"><b></b></span>${IC.chev}</button>`; }).join('')}</div>
   <div class="ai-ft"><span>${v.src==='ai'?'AI가 감정 기록을 읽고 추천했어요':'감정 기록을 바탕으로 추천했어요'}</span><button class="ai-re">${IC.refresh}다시 추천받기</button></div>`; }
 function fillAI(box,v,onRe){ box.innerHTML=aiCardHTML(v); $('.ai-hd b',box).textContent=v.greeting||''; $('.ai-in',box).textContent=v.insight||'';
-  $$('.ai-t',box).forEach(b=>{ const t=v.todos[+b.dataset.i]; $('b',b).textContent=t.title; $('small',b).textContent=t.why||''; b.onclick=()=>{ const s=box.closest('.sheet'); if(s) s.close(); setTimeout(()=>AIACT[t.action].go(),s?220:0); }; });
+  $$('.ai-t',box).forEach(b=>{ const t=v.todos[+b.dataset.i]; $('b',b).textContent=t.title; b.onclick=()=>{ const s=box.closest('.sheet'); if(s) s.close(); setTimeout(()=>AIACT[t.action].go(),s?220:0); }; });
   $('.ai-re',box).onclick=onRe; }
 function aiLoading(box){ box.innerHTML=`<div class="ai-hd"><span class="ai-kp"><img src="img/keeper.png" alt=""></span><div><small>섬지기의 쪽지</small><b>기록을 천천히 읽고 있어요…</b></div></div><div class="ai-todos">${[0,1,2].map(()=>'<div class="ai-sk skel"></div>').join('')}</div>`; }
 async function renderAI(box,force){ aiLoading(box); const v=await aiRecs(force); if(!box.isConnected) return; fillAI(box,v,()=>renderAI(box,true)); }

@@ -5,19 +5,19 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   const P=pet(); const nm=P?P.name:'우리 아이';
   const ST=[
     {t:`안녕하세요, 저는 이 바다의 <b>섬지기</b>예요.\nAFTER LIFE는 ${esc(nm)}${J.wa(nm)} 함께한 시간을 천천히 기억하는 섬이에요. 섬들을 짧게 소개해 드릴게요.`,go:'둘러보기 시작'},
-    {sel:'.hm-isl',pad:-6,t:`가운데 섬은 <b>${esc(nm)}의 섬</b>이에요.\n아이를 누르면 반겨 주고, 두 번 누르면 추억과 아이 정보를 볼 수 있어요.`},
-    {sel:'.hm-card',pad:8,t:`하루에 한 번, <b>마음의 날씨</b>를 남겨 주세요.\n남긴 마음은 감정 기록 달력에 차곡차곡 쌓여요.`},
+    {sel:'.hm-isl',pad:-6,t:`가운데 섬은 <b>${esc(nm)}의 섬</b>이에요.\n${esc(nm)}${J.eul(nm)} 눌러 보면 추억 재생, 앨범, 모습 꾸미기를 바로 열 수 있어요.`},
+    {sel:'.hk-card',pad:6,t:`저는 여기서 기다릴게요. 하루에 한 번 <b>마음의 날씨</b>를 남겨 주시면\n기록을 읽고 <b>오늘 해 볼 일</b>을 골라 드려요.`},
     {sel:'#tabbar [data-k=comm]',pad:6,t:`<b>커뮤니티</b>는 함께 기억하는 섬이에요.\n다른 보호자들과 이야기를 나누고 서로에게 꽃을 남길 수 있어요.`},
     {sel:'#tabbar [data-k=store]',pad:6,t:`<b>저장소</b>에는 사진과 앨범이 모여요.\n추억 재생으로 함께한 순간을 다시 꺼내 볼 수 있어요.`},
     {sel:'#tabbar [data-k=emo]',pad:6,t:`<b>감정 기록</b>에서는 달력으로 한 달의 마음을 돌아보고, 나에게만 보이는 글을 남길 수 있어요.`},
-    {sel:'#tabbar [data-k=set]',pad:6,t:`길을 잃으면 <b>설정</b>을 찾아 주세요.\n아이 정보와 공동 보호자, 알림을 바꿀 수 있고 저를 다시 부를 수도 있어요.`,go:'시작하기',last:1},
+    {sel:'#tabbar [data-k=set]',pad:6,t:`길을 잃으면 <b>우리 집</b>을 찾아 주세요.\n아이 정보와 공동 보호자, 알림을 바꿀 수 있고 저를 다시 부를 수도 있어요.`,go:'시작하기',last:1},
   ];
   let i=0; const app=$('#app');
-  const ov=h(`<div class="tut"><div class="tut-dim"></div><div class="tut-spot"></div><div class="tut-box"><div class="tut-card"><span class="tut-tag">섬지기</span><p class="tut-tx"></p><div class="tut-ft"><div class="tut-dots">${ST.map(()=>'<i></i>').join('')}</div><button class="tut-sk">건너뛰기</button><button class="tut-go"></button></div></div><div class="tut-kp"><i class="tut-glow"></i><img src="img/keeper.png" alt="섬지기"></div></div></div>`);
+  const ov=h(`<div class="tut"><div class="tut-dim"></div><div class="tut-spot"></div><div class="tut-box"><div class="tut-card"><span class="tut-tag">섬지기</span><p class="tut-tx"></p><div class="tut-ft"><span class="sp" style="flex:1"></span><button class="tut-sk">건너뛰기</button><button class="tut-go"></button></div></div><div class="tut-kp"><i class="tut-glow"></i><img src="img/keeper.png" alt="섬지기"></div></div></div>`);
   app.appendChild(ov); $('#tabbar').style.zIndex=30;
   const k=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fit'))||1;
   const draw=()=>{ const s=ST[i]; const spot=$('.tut-spot',ov), dim=$('.tut-dim',ov), box=$('.tut-box',ov);
-    $('.tut-tx',ov).innerHTML=s.t.replace(/\n/g,'<br>'); $$('.tut-dots i',ov).forEach((d,j)=>d.classList.toggle('on',j===i));
+    $('.tut-tx',ov).innerHTML=s.t.replace(/\n/g,'<br>');
     $('.tut-go',ov).textContent=(s.go||'다음')+(s.last?'':' →'); $('.tut-sk',ov).hidden=!!s.last;
     const t=s.sel&&$(s.sel); const AH=app.getBoundingClientRect().height/k(); const ch=$('.tut-card',ov).offsetHeight;
     if(t){ const a=app.getBoundingClientRect(), r=t.getBoundingClientRect(), f=k(), p=s.pad||0;

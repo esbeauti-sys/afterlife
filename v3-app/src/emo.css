@@ -59,3 +59,7 @@
 .mo-st div{background:var(--surface);border-radius:16px;box-shadow:var(--sh-1);padding:14px 0;text-align:center}
 .mo-st b{display:block;font:500 22px var(--serif)}.mo-st small{font:600 12px var(--sans);color:var(--muted)}
 .mo-d{font:800 14px var(--sans);color:var(--muted)}.mo-d.up{color:#7C9460}.mo-d.dn{color:#C2745C}
+.mo-hd{padding:6px 20px 0}
+.mo-ar{position:absolute;top:50%;margin-top:-21px;z-index:3;background:rgba(255,254,251,.85);box-shadow:var(--sh-1)}
+.mo-ar.mo-l{left:10px}.mo-ar.mo-r{right:10px}
+.mo-ar:disabled{opacity:0;pointer-events:none}

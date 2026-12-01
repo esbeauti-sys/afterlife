@@ -64,7 +64,7 @@ SCREENS.post=(prm)=>{ const p=D.posts.find(x=>x.id===prm.id); const B=p?BD(p.b):
   const ta=$('textarea',bar), sd=$('.cmt-send',bar);
   const grow=()=>{ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,110)+'px'; sd.disabled=!ta.value.trim(); }; ta.oninput=grow;
   const draw=()=>{ const a=author(p.u);
-    body.innerHTML=`<article class="pd" data-id="${p.id}"><header>${avEl(a.av,'l')}<div class="pc-a"><b>${esc(a.nick)}${p.u==='me'?'<span class="me">나</span>':''}</b><small>${a.pet?`${esc(a.pet.name)} 보호자 · `:''}${ago(p.at)}</small></div></header>
+    body.innerHTML=`<article class="pd" data-id="${p.id}"><header>${avEl(a.av,'m')}<div class="pc-a"><b>${esc(a.nick)}${p.u==='me'?'<span class="me">나</span>':''}</b><small>${a.pet?`${esc(a.pet.name)} 보호자 · `:''}${ago(p.at)}</small></div></header>
       <div class="pd-tx">${esc(p.text)}</div>${mediaHTML(p,true)}
       <footer class="pd-act"><button class="pa like ${D.likes[p.id]?'on':''}">${D.likes[p.id]?IC.flowerF:IC.flower}<span>${likeN(p)}</span></button><button class="pa cm">${IC.chat}<span>${cmtN(p)}</span></button><span class="sp"></span><button class="pa sv ${D.saved[p.id]?'on':''}">${D.saved[p.id]?IC.markF:IC.mark}</button><button class="pa sh">${IC.share}</button></footer>
       ${likeN(p)?`<p class="pd-who">${IC.flowerF}<span><b>${likeN(p)}명</b>이 꽃을 남겼어요</span></p>`:''}</article>
