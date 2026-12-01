@@ -13,11 +13,13 @@
 .hm-logo{position:absolute;left:50%;transform:translateX(-50%);width:128px}
 .home-s .ib.bell{background:rgba(255,254,251,.75)}
 .night .hm-date,.night .hm-dd{color:#F4ECF4}
-.hm-stage{position:absolute;left:0;right:0;top:calc(var(--sat) + 70px);bottom:0}
+.night .hm-logo{filter:brightness(0) invert(.94)}
+.night .hm-pet,.night .ib.bell{background:rgba(255,254,251,.85)}
+.hm-stage{position:absolute;left:0;right:0;top:0;bottom:0;padding-top:calc(var(--sat) + 70px)}
 .hm-date{text-align:center;font:600 13px var(--sans);color:var(--text-2);margin-top:14px;letter-spacing:.2px}
 .hm-dd{text-align:center;font:400 18px var(--serif);margin-top:8px;color:var(--text)}
 .hm-dd b{font-weight:400;color:#C77F63}
-.hm-isl{position:absolute;left:50%;top:190px;width:400px;margin-left:-200px}
+.hm-isl{position:absolute;left:50%;top:calc(55.1% - 166px);width:400px;margin-left:-200px}
 .hm-isl>img{width:400px;filter:drop-shadow(0 8px 10px rgba(80,90,110,.12));animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-4px)}}
 .hm-pets{position:absolute;inset:0}

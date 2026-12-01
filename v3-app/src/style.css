@@ -35,7 +35,7 @@ html.full,html.full body{background:var(--bg)}
 .ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--text);position:relative;flex:none}
 .ib:active{background:rgba(74,66,60,.06)}
 .ib svg{width:24px;height:24px}
-.ib .dot{position:absolute;top:7px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E07B5F;color:#fff;font:700 10px/16px var(--sans);text-align:center;border:2px solid var(--bg);box-sizing:content-box}
+.ib .dot{position:absolute;top:3px;right:2px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:#E07B5F;color:#fff;font:800 9.5px/15px var(--sans);text-align:center;border:2px solid var(--bg);box-sizing:content-box}
 .body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
 .body::-webkit-scrollbar{display:none}
 .has-tab .body{padding-bottom:calc(var(--sab) + 104px)}

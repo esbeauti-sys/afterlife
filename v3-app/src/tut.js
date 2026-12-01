@@ -19,11 +19,14 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   const draw=()=>{ const s=ST[i]; const spot=$('.tut-spot',ov), dim=$('.tut-dim',ov), box=$('.tut-box',ov);
     $('.tut-tx',ov).innerHTML=s.t.replace(/\n/g,'<br>'); $$('.tut-dots i',ov).forEach((d,j)=>d.classList.toggle('on',j===i));
     $('.tut-go',ov).textContent=(s.go||'다음')+(s.last?'':' →'); $('.tut-sk',ov).hidden=!!s.last;
-    const t=s.sel&&$(s.sel); if(t){ const a=app.getBoundingClientRect(), r=t.getBoundingClientRect(), f=k(), p=s.pad||0;
+    const t=s.sel&&$(s.sel); const AH=app.getBoundingClientRect().height/k(); const ch=$('.tut-card',ov).offsetHeight;
+    if(t){ const a=app.getBoundingClientRect(), r=t.getBoundingClientRect(), f=k(), p=s.pad||0;
         const x=(r.left-a.left)/f-p, y=(r.top-a.top)/f-p, w=r.width/f+p*2, hh=r.height/f+p*2;
         Object.assign(spot.style,{left:x+'px',top:y+'px',width:w+'px',height:hh+'px',opacity:1,borderRadius:s.sel.includes('tabbar')?'50%':'28px'}); dim.style.opacity=0;
-        const AH=app.getBoundingClientRect().height/f; const low=y+hh/2>AH*.5; box.classList.toggle('top',low); box.style.setProperty('--ax',Math.max(24,Math.min(330,386-(x+w/2)-9))+'px'); box.style.bottom=low?(AH-y+(s.sel.includes('tabbar')?30:22))+'px':''; }
-    else { spot.style.opacity=0; dim.style.opacity=1; box.classList.remove('top'); box.style.bottom=''; }
+        const above=y-ch-30>60; box.classList.add('top'); box.classList.toggle('below',!above);
+        box.style.setProperty('--ax',Math.max(24,Math.min(330,386-(x+w/2)-9))+'px');
+        box.style.bottom=above?(AH-y+(s.sel.includes('tabbar')?30:22))+'px':(AH-(y+hh)-ch-26)+'px'; }
+    else { spot.style.opacity=0; dim.style.opacity=1; box.classList.remove('top','below'); box.style.bottom=''; }
     const c=$('.tut-card',ov); anim(c,[{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:320,fill:'none'}); };
   const done=()=>{ D.tutDone=1; save(); anim(ov,[{opacity:1},{opacity:0}],{duration:260}).then(()=>ov.remove()); };
   $('.tut-go',ov).onclick=()=>{ if(ST[i].last) return done(); i++; draw(); };
