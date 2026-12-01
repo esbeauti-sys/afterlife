@@ -84,3 +84,58 @@
 #app:has(.hm-keeper) #toasts{bottom:calc(var(--sab) + 178px)}
 
 .hm-dd{margin-top:16px}
+/* ---- living island ---- */
+.hm-stage{pointer-events:none}
+.hm-stage>*{pointer-events:auto}
+.hm-isl{pointer-events:none}
+.hm-isl .hm-p,.hm-amb>*{pointer-events:auto}
+.hm-p{transition:left 1s linear}
+.hm-say,.hm-hint{transition-property:left,opacity;transition-timing-function:linear}
+.hm-pw{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;transition:scale .18s}
+.hm-pw.fl{scale:-1 1}
+.hm-amb{position:absolute;inset:0}
+.hm-sea{position:absolute;left:0;right:0;top:57%;bottom:0;overflow:hidden}
+.hm-rip{position:absolute;width:70px;height:22px;margin:-11px 0 0 -35px;border-radius:50%;border:2px solid rgba(255,255,255,.75);animation:rip 1.2s ease-out both;pointer-events:none}
+@keyframes rip{from{transform:scale(.15);opacity:1}to{transform:scale(1.5);opacity:0}}
+.hm-cl{cursor:pointer}
+.hm-drop{position:absolute;top:70%;width:4px;height:9px;border-radius:2px 2px 4px 4px;background:rgba(160,196,226,.9);animation:drop 1s ease-in both;pointer-events:none}
+@keyframes drop{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(90px);opacity:0}}
+.hm-bot{position:absolute;left:66%;top:13%;width:64px;height:40px;animation:bob 3.4s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(60,80,100,.15))}
+.hm-bot svg{width:100%;height:100%;display:block}
+.hm-bot::after{content:"";position:absolute;left:4px;right:10px;bottom:-3px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);animation:bobs 3.4s ease-in-out infinite}
+.hm-glint{position:absolute;right:-4px;top:-8px;width:14px;height:14px;background:radial-gradient(circle,#fff 0 1.5px,transparent 2px),conic-gradient(from 0deg,transparent 0 40deg,rgba(255,255,255,.95) 45deg,transparent 50deg 130deg,rgba(255,255,255,.95) 135deg,transparent 140deg 220deg,rgba(255,255,255,.95) 225deg,transparent 230deg 310deg,rgba(255,255,255,.95) 315deg,transparent 320deg);border-radius:50%;animation:glint 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(5deg)}}
+@keyframes bobs{50%{transform:scaleX(.8);opacity:.6}}
+@keyframes glint{0%,60%,100%{opacity:0;transform:scale(.4)}75%{opacity:1;transform:scale(1) rotate(45deg)}}
+.hm-bot.away{left:58%;top:16%;pointer-events:none;animation:away 3.4s ease-in both}
+@keyframes away{from{transform:translateY(0) scale(1);opacity:1}to{transform:translate(90px,-120px) scale(.25);opacity:0}}
+.hm-fly{position:absolute;left:0;top:0;width:30px;height:24px;animation:flypath 16s ease-in-out infinite;z-index:4}
+.hm-fly svg{width:30px;height:24px;display:block;overflow:visible}
+.hm-fly .w1,.hm-fly .w2{transform-origin:15px 12px;animation:flap .32s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.35)}}
+@keyframes flypath{0%{translate:250px 40px}20%{translate:310px 74px}40%{translate:200px 96px}60%{translate:140px 44px}80%{translate:230px 10px}100%{translate:250px 40px}}
+.hm-ff{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle,#FFF6C2 0 2.5px,rgba(255,236,150,.55) 3.5px,transparent 10px);animation:ffly 7s ease-in-out infinite,fglow 2s ease-in-out infinite alternate}
+.hm-ff.pop{animation:fpop 1.5s ease-out both}
+@keyframes ffly{33%{translate:14px -18px}66%{translate:-12px -6px}}
+@keyframes fglow{from{opacity:.35}to{opacity:1}}
+@keyframes fpop{0%{transform:scale(1);opacity:1}30%{transform:scale(2.4);opacity:1}100%{transform:scale(.2) translateY(-60px);opacity:0}}
+.hm-treat,.hm-ball{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-100%);transition:scale .2s}
+.hm-treat svg{width:34px;height:21px;display:block}
+.hm-ball svg{width:24px;height:24px;display:block}
+.hm-play{position:absolute;right:16px;bottom:calc(var(--sab) + 172px);z-index:5;display:flex;gap:8px;animation:fadeUp .6s var(--ease) .35s both}
+.hm-play button{display:flex;align-items:center;gap:6px;height:38px;padding:0 13px 0 9px;border-radius:19px;background:rgba(255,254,251,.9);box-shadow:var(--sh-1);font:700 13px var(--sans);color:var(--text-2);transition:scale .12s}
+.hm-play button:active{scale:.94}
+.hm-play .tr svg{width:26px;height:16px}
+.hm-play .bl svg{width:20px;height:20px}
+#app.tut-on .hm-play{opacity:0;pointer-events:none}
+#app:has(.hm-play) #toasts{bottom:calc(var(--sab) + 222px)}
+.lt-paper{position:relative;padding:22px 22px 20px;border-radius:18px;background:#FFF8EC;box-shadow:inset 0 0 0 1px #F0E2CF;background-image:repeating-linear-gradient(transparent 0 31px,#F3E6D4 31px 32px);background-position:0 14px}
+.lt-paper small{display:block;font:600 12px var(--sans);color:var(--muted);margin-bottom:8px}
+.lt-paper p{margin:0;font:400 17px/32px var(--serif);color:var(--text);word-break:keep-all}
+.lt-paper b{display:block;text-align:right;font:400 16px/32px var(--serif);color:#B66F52;margin-top:4px}
+.lt-old{display:block;margin:14px auto 0;font:600 13px var(--sans);color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.lt-in{height:150px;padding:14px 16px;resize:none;font:400 16px/1.6 var(--serif)}
+.lt-list{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}
+.lt-it{padding:14px 16px;border-radius:16px;background:#FFF8EC;box-shadow:inset 0 0 0 1px #F0E2CF}
+.lt-it small{font:600 12px var(--sans);color:var(--muted)}
+.lt-it p{margin:6px 0 0;font:400 15.5px/1.6 var(--serif);word-break:keep-all;white-space:pre-wrap}

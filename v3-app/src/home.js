@@ -10,12 +10,13 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
   wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
   const stageEl=h(`<div class="hm-stage">
     ${P&&P.met?`<div class="hm-dd">${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째</div>`:''}
-    <div class="hm-isl"><img src="img/isl1.png" alt=""><div class="hm-pets"></div></div></div>`);
+    <div class="hm-sea"></div>
+    <div class="hm-isl"><img src="img/isl1.png" alt=""><div class="hm-amb"></div><div class="hm-pets"></div></div></div>`);
   el.appendChild(stageEl);
   const pets=$('.hm-pets',stageEl);
-  D.pets.forEach((p,i)=>{ const s=SPOTS[i%4]; const pe=h(`<button class="hm-p ${i===D.cur?'cur':''}" style="left:${s[0]}px;top:${s[1]}px;z-index:${i===D.cur?3:2}" aria-label="${esc(p.name)}">${petL(p.look)}</button>`);
+  D.pets.forEach((p,i)=>{ const s=SPOTS[i%4]; const pe=h(`<button class="hm-p ${i===D.cur?'cur':''}" style="left:${s[0]}px;top:${s[1]}px;z-index:${i===D.cur?3:2}" aria-label="${esc(p.name)}"><span class="hm-pw">${petL(p.look)}</span></button>`); pe._x=s[0]; pe._y=s[1]; if(i===D.cur) el._pe=pe;
     pe.onclick=()=>{ if(i!==D.cur){ D.cur=i; save(); replaceAll('home',null,false); return; } petTap(pe,p); }; pets.appendChild(pe); });
-  if(P){ const b=h(`<div class="hm-say"></div>`); pets.appendChild(b); const pos=SPOTS[D.cur%4]; b.style.left=(pos[0]+50)+'px'; b.style.top=(pos[1]-46)+'px'; say(b,P); el._say=()=>say(b,P);
+  if(P){ const b=h(`<div class="hm-say"></div>`); pets.appendChild(b); const pos=SPOTS[D.cur%4]; b.style.left=(pos[0]+50)+'px'; b.style.top=(pos[1]-46)+'px'; el._bub=b; say(b,P); el._say=t=>say(b,P,t);
     if(!D.petTapped){ pets.appendChild(h(`<div class="hm-hint" style="left:${pos[0]+48}px;top:${pos[1]+104}px"><span class="hm-hand">${IC.hand}</span>${esc(P.name)}${J.eul(P.name)} 눌러 보세요</div>`)); } }
   if(P){ const kc=h(`<button class="hm-keeper"><span class="hk-av"><img src="img/keeper.png" alt=""></span><span class="hk-tx"><small>섬지기</small><b></b></span><span class="hk-go"></span></button>`); el.appendChild(kc);
     const b=$('b',kc), go=$('.hk-go',kc);
@@ -23,9 +24,10 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
     else { b.textContent='오늘 해 볼 일을 골라 두었어요'; go.innerHTML=`<i>3</i>${IC.chevR}`; kc.onclick=()=>aiSheet();
       aiRecs().then(v=>{ if(kc.isConnected&&v.greeting) b.textContent=v.greeting; }); } }
   else { const em=h('<div class="hm-empty"><b>섬이 아이를 기다려요</b><p>우리 아이를 등록하면 이 섬에서<br>함께한 시간을 모아 갈 수 있어요.</p><button class="btn">우리 아이 등록하기</button></div>'); el.appendChild(em); $('.btn',em).onclick=()=>push('reg',{add:true}); }
+  homeLife(el,stageEl,P,sky);
   el._refresh=()=>replaceAll('home',null,false);
   return el; };
-function say(b,P){ const L=PET_LINES[P.state==='star'?'star':'with']; b.textContent=L[Math.floor(Math.random()*L.length)]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+function say(b,P,t){ const L=PET_LINES[P.state==='star'?'star':'with']; b.textContent=t||L[Math.floor(Math.random()*L.length)]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 function petTap(pe,P){ anim($('.pv',pe),[{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.04,.96)'},{transform:'translateY(0) scale(.98,1.03)'},{transform:'none'}],{duration:560,fill:'none'});
   for(let i=0;i<3;i++){ const ht=h(`<i class="hm-ht">${IC.heart}</i>`); ht.style.left=(30+Math.random()*40)+'px'; ht.style.animationDelay=(i*.12)+'s'; pe.appendChild(ht); setTimeout(()=>ht.remove(),1500); }
   const t=topS(); t&&t.el._say&&t.el._say();

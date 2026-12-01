@@ -5,7 +5,7 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   const P=pet(); const nm=P?P.name:'우리 아이';
   const ST=[
     {t:`안녕하세요, 저는 이 바다의 <b>섬지기</b>예요.\nAFTER LIFE는 ${esc(nm)}${J.wa(nm)} 함께한 시간을 천천히 기억하는 섬이에요. 섬들을 짧게 소개해 드릴게요.`,go:'둘러보기 시작'},
-    {sel:'.hm-isl',pad:-6,t:`가운데 섬은 <b>${esc(nm)}의 섬</b>이에요.\n${esc(nm)}${J.eul(nm)} 눌러 보면 추억 재생, 앨범, 모습 꾸미기를 바로 열 수 있어요.`},
+    {sel:'.hm-isl',pad:-6,t:`가운데 섬은 <b>${esc(nm)}의 섬</b>이에요.\n${esc(nm)}${J.eul(nm)} 눌러 보면 추억 재생, 앨범, 모습 꾸미기를 바로 열 수 있어요.\n간식을 주거나 공을 던져 함께 놀 수도 있어요.`},
     {t:`하루에 한 번 <b>마음의 날씨</b>를 남겨 주세요.\n기록을 읽고 섬 아래에서 <b>오늘 해 볼 일</b>을 골라 드릴게요.`},
     {sel:'#tabbar [data-k=comm]',pad:6,t:`<b>커뮤니티</b>는 함께 기억하는 섬이에요.\n다른 보호자들과 이야기를 나누고 서로에게 꽃을 남길 수 있어요.`},
     {sel:'#tabbar [data-k=store]',pad:6,t:`<b>저장소</b>에는 사진과 앨범이 모여요.\n추억 재생으로 함께한 순간을 다시 꺼내 볼 수 있어요.`},
