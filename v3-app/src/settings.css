@@ -31,3 +31,9 @@
 .pf-chips{display:flex;flex-wrap:wrap;gap:8px}
 .pf-chips .chip{height:36px;font-size:13.5px}
 .pf-chips .chip.on{background:var(--sel);border-color:var(--sel-bd);color:var(--text)}
+
+.ins-st .row{min-height:0;padding:16px 18px;gap:14px}
+.ins-st .row:active{background:none}
+.ins-st .n{width:28px;height:28px;border-radius:50%;background:#F6E3D6;color:#B86F4E;font:700 13.5px var(--sans);display:grid;place-items:center;flex:none}
+.ins-st .tx{font:500 14.5px/1.45 var(--sans);color:var(--text);word-break:keep-all}
+.ins-st .row+.row::before{left:60px;right:18px}

@@ -4,7 +4,7 @@
 const petSub=P=>P.state==='star'?`무지개다리를 건넜어요${P.starDate?' · '+fmtD(P.starDate):''}`:P.met?`함께한 지 ${dday(P.met).toLocaleString()}일째`:'함께 지내고 있어요';
 SCREENS.set=()=>{ const {el,body}=scr({title:'우리 집',back:false,large:true,tab:true,actions:bellBtn()}); wireBell(el);
   const draw=()=>{ const mine=D.posts.filter(p=>p.u==='me'); const fl=mine.reduce((a,p)=>a+p.likes,0);
-    body.innerHTML=`<button class="st-pf card">${avEl(D.me.av,'l')}<div><b>${esc(D.me.name||'이름을 정해 주세요')}</b><small>${D.pets.length?esc(D.pets.map(p=>p.name).join(' · '))+' 보호자':'프로필을 꾸며 보세요'}</small></div>${IC.chev}</button>
+    body.innerHTML=`<button class="st-pf card">${avEl(D.me.av,'l')}<div><b>${esc(D.me.name||'이름을 정해 주세요')}</b></div>${IC.chev}</button>
       <div class="st-act card"><button data-s="mine"><b>${mine.length}</b><small>내가 쓴 글</small></button><button data-s="saved"><b>${Object.keys(D.saved).length}</b><small>저장한 글</small></button><button data-s="mine"><b>${fl}</b><small>받은 꽃</small></button></div>
       <div class="sec-t">우리 아이</div><div class="grp">${D.pets.map((p,i)=>`<button class="row pt" data-i="${i}"><span class="pet-av">${petL(p.look)}</span><span class="tx"><b>${esc(p.name)}${p.shared?' <span class="badge" style="height:20px;font-size:11px">공동 보호</span>':''}</b><small>${petSub(p)}</small></span>${IC.chev}</button>`).join('')}
         <button class="row add"><span class="ic">${IC.plus}</span><span class="tx"><b>아이 추가하기</b></span></button></div>
@@ -80,7 +80,7 @@ SCREENS.install=()=>{ const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(
   const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone; const {el,body}=scr({title:'앱으로 설치하기'});
   const steps=ios?['Safari로 이 페이지를 열어 주세요.','아래쪽 공유 버튼을 눌러 주세요.','“홈 화면에 추가”를 누르고 “추가”를 눌러 주세요.']:and?['Chrome으로 이 페이지를 열어 주세요.','오른쪽 위 ⋮ 메뉴를 눌러 주세요.','“앱 설치” 또는 “홈 화면에 추가”를 눌러 주세요.']:['Chrome이나 Edge로 이 페이지를 열어 주세요.','주소창 오른쪽의 설치 아이콘을 눌러 주세요.','“설치”를 누르면 앱처럼 따로 열려요.'];
   body.innerHTML=`<div class="pad" style="text-align:center"><img src="img/logo-s.png" alt="" style="width:170px;margin:30px auto 22px"><h2 class="h2">${sa?'이미 앱으로 보고 있어요':'홈 화면에 AFTER LIFE를<br>추가해 보세요'}</h2><p class="p" style="margin-top:8px">${sa?'홈 화면 아이콘으로 언제든 다시 들어올 수 있어요.':'앱처럼 바로 열리고, 화면 전체로 볼 수 있어요.'}</p></div>
-    ${sa?'':`<div class="sec-t">${ios?'iPhone · iPad':and?'Android':'컴퓨터'}에서 설치하는 방법</div><div class="grp">${steps.map((s,i)=>`<div class="row"><span class="ic" style="font:800 14px var(--sans)">${i+1}</span><span class="tx"><b style="font-weight:500;white-space:normal">${s}</b></span></div>`).join('')}</div>
+    ${sa?'':`<div class="sec-t">${ios?'iPhone · iPad':and?'Android':'컴퓨터'}에서 설치하는 방법</div><div class="grp ins-st">${steps.map((s,i)=>`<div class="row"><span class="n">${i+1}</span><span class="tx">${s}</span></div>`).join('')}</div>
     <div class="pad" style="margin-top:20px"><button class="btn go">${window.__bip?'지금 설치하기':'설치 주소 복사하기'}</button></div>`}`;
   const go=$('.go',body); if(go) go.onclick=async()=>{ if(window.__bip){ window.__bip.prompt(); try{ await window.__bip.userChoice; }catch(e){} window.__bip=null; } else copyText(APP_URL,'설치 주소를 복사했어요'); }; return el; };
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.__bip=e; });

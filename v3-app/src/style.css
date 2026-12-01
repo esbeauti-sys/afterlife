@@ -84,7 +84,7 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 /* ---------- list / cards ---------- */
 .card{background:var(--surface);border-radius:18px;box-shadow:var(--sh-1)}
 .grp{margin:0 20px;background:var(--surface);border-radius:18px;box-shadow:var(--sh-1);overflow:hidden}
-.row{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 18px;text-align:left;position:relative}
+.row{box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 18px;text-align:left;position:relative}
 .row+.row::before{content:"";position:absolute;left:18px;right:0;top:0;height:1px;background:var(--line)}
 .row:active{background:#F7F1EA}
 .row .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--info);flex:none}
