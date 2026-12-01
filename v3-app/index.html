@@ -118,16 +118,15 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 /* ---------- tabbar ---------- */
 #tabbar{position:absolute;left:16px;right:16px;bottom:calc(var(--sab) + 10px);height:66px;border-radius:33px;background:rgba(255,253,250,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(74,66,60,.14);display:flex;align-items:center;padding:0 8px;z-index:30;transition:transform .35s var(--ease),opacity .25s}
 #tabbar.hide{transform:translateY(130%);opacity:0;pointer-events:none}
-#tabbar button{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px var(--sans);color:#B9A89C;border-radius:27px;position:relative;transition:color .2s}
-#tabbar button svg{width:25px;height:25px;transition:transform .3s var(--ease)}
-#tabbar button.on{color:var(--text)}
-#tabbar button.on svg{transform:translateY(-1px) scale(1.06)}
-#tabbar .pip{position:absolute;bottom:3px;width:4px;height:4px;border-radius:2px;background:var(--primary);opacity:0;transition:.25s}
-#tabbar button.on .pip{opacity:1}
-#tabbar .home{flex:none;width:62px;height:62px;margin:0 2px;border-radius:50%;background:var(--primary);color:var(--on-primary)!important;box-shadow:0 6px 16px rgba(217,155,130,.45);transform:translateY(-14px)}
-#tabbar .home svg{width:28px;height:28px}
-#tabbar .home .pip{display:none}
-
+#tabbar button{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px var(--sans);color:#B9A89C;position:relative;z-index:1;transition:color .25s}
+#tabbar button svg{width:25px;height:25px;transition:transform .45s cubic-bezier(.3,1.5,.5,1),color .25s}
+#tabbar button span{transition:opacity .2s,transform .3s var(--ease)}
+#tabbar button.on{color:var(--on-primary)}
+#tabbar button.on svg{transform:translateY(-15px) scale(1.12)}
+#tabbar button.on span{opacity:0;transform:translateY(6px)}
+#tabbar .blob{position:absolute;top:-16px;left:0;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:var(--primary);box-shadow:0 6px 16px rgba(217,155,130,.45),0 0 0 5px rgba(255,253,250,.94);transition:left .5s cubic-bezier(.34,1.3,.5,1);pointer-events:none}
+#tabbar .blob.pop{animation:blobpop .5s var(--ease)}
+@keyframes blobpop{40%{transform:scale(.86,1.08)}}
 /* ---------- sheet / dialog / toast ---------- */
 .dim-bg{position:absolute;inset:0;background:rgba(40,30,25,.38);z-index:50;opacity:0;transition:opacity .3s}
 .dim-bg.on{opacity:1}
@@ -182,6 +181,11 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
 .fu{animation:fadeUp .6s var(--ease) both}
+
+/* iOS 날짜 입력 */
+input.in[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:54px;text-align:left}
+input.in[type=date]::-webkit-date-and-time-value{text-align:left}
+input.in[type=date]:not(:valid)::before,input.in[type=date][value=""]::before{content:attr(placeholder);color:#BBAEA4}
 
 /* ---------- splash ---------- */
 .splash{background:#F6E5DE;cursor:pointer}
@@ -246,7 +250,7 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 .rg-st button.on{border-color:var(--sel-bd);background:var(--sel)}
 .rg-st button.on .ck{background:var(--sel-bd);border-color:var(--sel-bd);color:#fff}
 .rp-art{display:flex;justify-content:center;padding:30px 0}
-.rp-art img{width:190px;animation:bob 5s ease-in-out infinite}
+.rp-art img{width:190px;mix-blend-mode:multiply;animation:bob 5s ease-in-out infinite}
 .rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:24px 20px 0}
 .rp-grid span,.rp-add{aspect-ratio:1;border-radius:12px;background:#EEE5DC 50%/cover}
 .rp-add{display:grid;place-items:center;color:var(--muted);border:1.5px dashed var(--line-2);background:transparent}
@@ -357,7 +361,7 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 
 .cm-hero{position:relative;margin:4px 16px 0;height:186px;border-radius:24px;overflow:hidden;background:linear-gradient(#FBE6DB 0,#FBE9E0 58%,#C5D5E1 58%,#B9CBD9)}
 .cm-sky{position:absolute;right:26px;top:22px;width:40px;height:40px;border-radius:50%;background:radial-gradient(#FFF3D6,#FBDDB8 70%);box-shadow:0 0 30px 10px rgba(255,236,206,.7)}
-.cm-hero>img{position:absolute;left:50%;bottom:46px;width:440px;margin-left:-220px;animation:float 7s ease-in-out infinite}
+.cm-hero>img{position:absolute;left:50%;bottom:46px;width:430px;max-width:none;margin-left:-215px;animation:float 7s ease-in-out infinite}
 .cm-pins{position:absolute;left:14px;right:14px;top:58px;height:70px}
 .cm-pins button{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .25s var(--ease)}
 .cm-pins span{height:22px;padding:0 8px;border-radius:11px;background:rgba(255,254,251,.94);box-shadow:0 2px 6px rgba(74,66,60,.12);font:700 10.5px/22px var(--sans);color:var(--text-2);white-space:nowrap}
@@ -900,9 +904,12 @@ function replaceAll(name,params,fade=true){ const old=NAV.stack.slice(); NAV.sta
 function refreshTop(){ const t=topS(); if(t&&t.el._refresh) t.el._refresh(); }
 const TABS=[['set','설정'],['comm','커뮤니티'],['home','나의 섬'],['store','저장소'],['emo','감정 기록']];
 function tab(k){ NAV.tab=k; replaceAll(k); }
-function buildTabbar(){ const tb=$('#tabbar'); tb.innerHTML=TABS.map(([k,n])=>`<button data-k="${k}" class="${k==='home'?'home':''}" aria-label="${n}">${TABI[k]}${k==='home'?'':`<span>${n}</span><i class="pip"></i>`}</button>`).join('');
-  tb.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k===NAV.tab&&NAV.stack.length===1){ const bd=$('.body',topS().el); bd&&bd.scrollTo({top:0,behavior:'smooth'}); return; } tab(k); }; }
-function syncTab(){ const t=topS(); const show=t&&t.el.classList.contains('has-tab'); $('#tabbar').classList.toggle('hide',!show); $$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAV.tab)); }
+function buildTabbar(){ const tb=$('#tabbar'); tb.innerHTML='<i class="blob"></i>'+TABS.map(([k,n])=>`<button data-k="${k}" aria-label="${n}">${TABI[k]}<span>${n}</span></button>`).join('');
+  tb.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k===NAV.tab&&NAV.stack.length===1){ const bd=$('.body',topS().el); bd&&bd.scrollTo({top:0,behavior:'smooth'}); return; } NAV.tab=k; placeBlob(true); setTimeout(()=>tab(k),180); }; }
+function placeBlob(pop){ const tb=$('#tabbar'), b=$(`button[data-k="${NAV.tab}"]`,tb), bl=$('.blob',tb); if(!b||!bl) return; $$('button',tb).forEach(x=>x.classList.toggle('on',x===b)); bl.style.left=(b.offsetLeft+b.offsetWidth/2)+'px'; if(pop){ bl.classList.remove('pop'); void bl.offsetWidth; bl.classList.add('pop'); } }
+function syncTab(){ const t=topS(); const show=t&&t.el.classList.contains('has-tab'); $('#tabbar').classList.toggle('hide',!show); placeBlob(); syncChrome(); }
+const META_TC=()=>document.querySelector('meta[name=theme-color]');
+function syncChrome(){ const t=topS(); if(!t) return; const c=t.el.dataset.chrome||getComputedStyle(t.el).backgroundColor; const m=META_TC(); if(m&&c) m.setAttribute('content',c); }
 /* edge swipe back */
 (function(){ let sx=0,sy=0,act=false,el=null,pv=null,dx=0;
   document.addEventListener('touchstart',e=>{ const t=e.touches[0]; const r=$('#app').getBoundingClientRect(); const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fit'))||1; if((t.clientX-r.left)/k>22||NAV.stack.length<2||$('.sheet.on,.dlg.on')) return; act=true; sx=t.clientX; sy=t.clientY; el=topS().el; pv=NAV.stack[NAV.stack.length-2].el; dx=0; },{passive:true});
@@ -1017,7 +1024,7 @@ function charEditor(look,species,onChange){
   draw(); return el; }
 
 /* ---------- splash ---------- */
-SCREENS.splash=()=>{ const el=h(`<section class="splash"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
+SCREENS.splash=()=>{ const el=h(`<section class="splash" data-chrome="#F6E5DE"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
   let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); } else replaceAll('intro'); };
   el.onclick=next; setTimeout(next,2900); return el; };
 
@@ -1057,14 +1064,14 @@ SCREENS.reg=(p)=>{ const edit=!!p.add; const R={name:'',species:'dog',etc:'',met
       $('.rg-sp',box).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(R.species!==b.dataset.k){ R.species=b.dataset.k; R.look=defLook(R.species); } draw(0); };
       const et=$('.et',box); if(et) et.oninput=()=>{ R.etc=et.value; }; }
     if(step===2){ box.innerHTML=`<h2 class="h1">${esc(nm)}${J.wa(nm)} 처음 만난 날은<br>언제인가요?</h2><p class="p" style="margin-top:10px">함께한 날을 세고, 기념일을 챙겨 드릴게요.</p>
-      <label class="fld" style="margin-top:28px"><input class="in dt" type="date" max="${TODAY()}" value="${R.met}" ${R.metUnknown?'disabled':''}></label>
+      <label class="fld" style="margin-top:28px"><input class="in dt" type="date" placeholder="날짜를 골라 주세요" max="${TODAY()}" value="${R.met}" ${R.metUnknown?'disabled':''}></label>
       <button class="rg-unk ${R.metUnknown?'on':''}"><i>${IC.check}</i>정확한 날짜가 기억나지 않아요</button><div class="rg-dd">${R.met&&!R.metUnknown?`<b>D+${dday(R.met).toLocaleString()}</b><span>오늘은 함께한 지 ${dday(R.met).toLocaleString()}일째 되는 날이에요</span>`:''}</div>`;
       const di=$('.dt',box); di.onchange=()=>{ if(di.value>TODAY()){ di.value=''; toast('오늘 이후의 날짜는 고를 수 없어요'); } R.met=di.value; draw(0); };
       $('.rg-unk',box).onclick=()=>{ R.metUnknown=!R.metUnknown; if(R.metUnknown) R.met=''; draw(0); }; }
     if(step===3){ box.innerHTML=`<h2 class="h1">${esc(nm)}의 모습을<br>만들어 주세요</h2><p class="p" style="margin-top:10px">나중에 설정에서 언제든 바꿀 수 있어요.</p>`; box.appendChild(charEditor(R.look,R.species,null)); }
     if(step===4){ box.innerHTML=`<h2 class="h1">${esc(nm)}${J.eun(nm)} 지금<br>어디에 있나요?</h2><p class="p" style="margin-top:10px">어떤 상황이든 이 섬은 늘 함께 기억해요.</p>
       <div class="rg-st">${[['with','곁에서 함께 지내고 있어요','매일의 순간을 차곡차곡 모아요'],['star','무지개다리를 건넜어요','그리운 마음을 천천히 돌봐요']].map(([k,t,s])=>`<button data-k="${k}" class="${R.state===k?'on':''}"><span class="rg-stv">${petL(Object.assign({},R.look,{halo:k==='star'?1:0}))}</span><span><b>${t}</b><small>${s}</small></span><i class="ck">${IC.check}</i></button>`).join('')}</div>
-      ${R.state==='star'?`<label class="fld" style="margin-top:18px"><span>별이 된 날 · 선택</span><input class="in sd" type="date" max="${TODAY()}" value="${R.starDate}"></label>`:''}`;
+      ${R.state==='star'?`<label class="fld" style="margin-top:18px"><span>별이 된 날 · 선택</span><input class="in sd" type="date" placeholder="날짜를 골라 주세요" max="${TODAY()}" value="${R.starDate}"></label>`:''}`;
       $('.rg-st',box).onclick=e=>{ const b=e.target.closest('button'); if(b){ R.state=b.dataset.k; draw(0); } }; const sd=$('.sd',box); if(sd) sd.onchange=()=>{ R.starDate=sd.value>TODAY()?'':sd.value; }; }
     const old=$('.rg-box',body); body.appendChild(box); body.scrollTop=0;
     if(old){ if(dir===0) old.remove(); else { anim(old,[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-40*dir}px)`}],{duration:220}).then(()=>old.remove()); anim(box,[{opacity:0,transform:`translateX(${40*dir}px)`},{opacity:1,transform:'none'}],{duration:340,delay:120}); } }
@@ -1099,7 +1106,7 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
   const P=pet(); const sky=skyOf();
   el.insertAdjacentHTML('afterbegin',`<div class="hm-sky" style="background-image:url(img/bg-${sky}.jpg)"></div><div class="hm-cl c1"></div><div class="hm-cl c2"></div>${D.moods[TODAY()]&&D.moods[TODAY()].w==='rain'?'<div class="hm-rain"></div>':''}`);
   $('.hd',el).innerHTML=`<button class="hm-pet" ${D.pets.length>1?'':'disabled'}>${P?`<span class="pet-av" style="width:30px;height:30px;padding:3px 2px 1px">${petL(P.look)}</span><b>${esc(P.name)}</b>${D.pets.length>1?IC.chevD:''}`:''}</button><img class="hm-logo" src="img/logo-s.png" alt="AFTER LIFE"><div class="sp"></div>${bellBtn()}`;
-  wireBell(el); if(sky==='night') el.classList.add('night');
+  wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
   const stageEl=h(`<div class="hm-stage"><div class="hm-date">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${DOW[new Date().getDay()]}요일</div>
     ${P?`<div class="hm-dd">${P.met?`${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째`:`${esc(P.name)}의 섬`}</div>`:''}
     <div class="hm-isl"><img src="img/isl1.png" alt=""><div class="hm-pets"></div></div></div>`);

@@ -61,7 +61,7 @@
 .rg-st button.on{border-color:var(--sel-bd);background:var(--sel)}
 .rg-st button.on .ck{background:var(--sel-bd);border-color:var(--sel-bd);color:#fff}
 .rp-art{display:flex;justify-content:center;padding:30px 0}
-.rp-art img{width:190px;animation:bob 5s ease-in-out infinite}
+.rp-art img{width:190px;mix-blend-mode:multiply;animation:bob 5s ease-in-out infinite}
 .rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:24px 20px 0}
 .rp-grid span,.rp-add{aspect-ratio:1;border-radius:12px;background:#EEE5DC 50%/cover}
 .rp-add{display:grid;place-items:center;color:var(--muted);border:1.5px dashed var(--line-2);background:transparent}

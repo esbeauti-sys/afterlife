@@ -1,6 +1,6 @@
 .cm-hero{position:relative;margin:4px 16px 0;height:186px;border-radius:24px;overflow:hidden;background:linear-gradient(#FBE6DB 0,#FBE9E0 58%,#C5D5E1 58%,#B9CBD9)}
 .cm-sky{position:absolute;right:26px;top:22px;width:40px;height:40px;border-radius:50%;background:radial-gradient(#FFF3D6,#FBDDB8 70%);box-shadow:0 0 30px 10px rgba(255,236,206,.7)}
-.cm-hero>img{position:absolute;left:50%;bottom:46px;width:440px;margin-left:-220px;animation:float 7s ease-in-out infinite}
+.cm-hero>img{position:absolute;left:50%;bottom:46px;width:430px;max-width:none;margin-left:-215px;animation:float 7s ease-in-out infinite}
 .cm-pins{position:absolute;left:14px;right:14px;top:58px;height:70px}
 .cm-pins button{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .25s var(--ease)}
 .cm-pins span{height:22px;padding:0 8px;border-radius:11px;background:rgba(255,254,251,.94);box-shadow:0 2px 6px rgba(74,66,60,.12);font:700 10.5px/22px var(--sans);color:var(--text-2);white-space:nowrap}

@@ -30,7 +30,7 @@ function charEditor(look,species,onChange){
   draw(); return el; }
 
 /* ---------- splash ---------- */
-SCREENS.splash=()=>{ const el=h(`<section class="splash"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
+SCREENS.splash=()=>{ const el=h(`<section class="splash" data-chrome="#F6E5DE"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
   let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); } else replaceAll('intro'); };
   el.onclick=next; setTimeout(next,2900); return el; };
 
@@ -70,14 +70,14 @@ SCREENS.reg=(p)=>{ const edit=!!p.add; const R={name:'',species:'dog',etc:'',met
       $('.rg-sp',box).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(R.species!==b.dataset.k){ R.species=b.dataset.k; R.look=defLook(R.species); } draw(0); };
       const et=$('.et',box); if(et) et.oninput=()=>{ R.etc=et.value; }; }
     if(step===2){ box.innerHTML=`<h2 class="h1">${esc(nm)}${J.wa(nm)} 처음 만난 날은<br>언제인가요?</h2><p class="p" style="margin-top:10px">함께한 날을 세고, 기념일을 챙겨 드릴게요.</p>
-      <label class="fld" style="margin-top:28px"><input class="in dt" type="date" max="${TODAY()}" value="${R.met}" ${R.metUnknown?'disabled':''}></label>
+      <label class="fld" style="margin-top:28px"><input class="in dt" type="date" placeholder="날짜를 골라 주세요" max="${TODAY()}" value="${R.met}" ${R.metUnknown?'disabled':''}></label>
       <button class="rg-unk ${R.metUnknown?'on':''}"><i>${IC.check}</i>정확한 날짜가 기억나지 않아요</button><div class="rg-dd">${R.met&&!R.metUnknown?`<b>D+${dday(R.met).toLocaleString()}</b><span>오늘은 함께한 지 ${dday(R.met).toLocaleString()}일째 되는 날이에요</span>`:''}</div>`;
       const di=$('.dt',box); di.onchange=()=>{ if(di.value>TODAY()){ di.value=''; toast('오늘 이후의 날짜는 고를 수 없어요'); } R.met=di.value; draw(0); };
       $('.rg-unk',box).onclick=()=>{ R.metUnknown=!R.metUnknown; if(R.metUnknown) R.met=''; draw(0); }; }
     if(step===3){ box.innerHTML=`<h2 class="h1">${esc(nm)}의 모습을<br>만들어 주세요</h2><p class="p" style="margin-top:10px">나중에 설정에서 언제든 바꿀 수 있어요.</p>`; box.appendChild(charEditor(R.look,R.species,null)); }
     if(step===4){ box.innerHTML=`<h2 class="h1">${esc(nm)}${J.eun(nm)} 지금<br>어디에 있나요?</h2><p class="p" style="margin-top:10px">어떤 상황이든 이 섬은 늘 함께 기억해요.</p>
       <div class="rg-st">${[['with','곁에서 함께 지내고 있어요','매일의 순간을 차곡차곡 모아요'],['star','무지개다리를 건넜어요','그리운 마음을 천천히 돌봐요']].map(([k,t,s])=>`<button data-k="${k}" class="${R.state===k?'on':''}"><span class="rg-stv">${petL(Object.assign({},R.look,{halo:k==='star'?1:0}))}</span><span><b>${t}</b><small>${s}</small></span><i class="ck">${IC.check}</i></button>`).join('')}</div>
-      ${R.state==='star'?`<label class="fld" style="margin-top:18px"><span>별이 된 날 · 선택</span><input class="in sd" type="date" max="${TODAY()}" value="${R.starDate}"></label>`:''}`;
+      ${R.state==='star'?`<label class="fld" style="margin-top:18px"><span>별이 된 날 · 선택</span><input class="in sd" type="date" placeholder="날짜를 골라 주세요" max="${TODAY()}" value="${R.starDate}"></label>`:''}`;
       $('.rg-st',box).onclick=e=>{ const b=e.target.closest('button'); if(b){ R.state=b.dataset.k; draw(0); } }; const sd=$('.sd',box); if(sd) sd.onchange=()=>{ R.starDate=sd.value>TODAY()?'':sd.value; }; }
     const old=$('.rg-box',body); body.appendChild(box); body.scrollTop=0;
     if(old){ if(dir===0) old.remove(); else { anim(old,[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-40*dir}px)`}],{duration:220}).then(()=>old.remove()); anim(box,[{opacity:0,transform:`translateX(${40*dir}px)`},{opacity:1,transform:'none'}],{duration:340,delay:120}); } }

@@ -131,9 +131,12 @@ function replaceAll(name,params,fade=true){ const old=NAV.stack.slice(); NAV.sta
 function refreshTop(){ const t=topS(); if(t&&t.el._refresh) t.el._refresh(); }
 const TABS=[['set','설정'],['comm','커뮤니티'],['home','나의 섬'],['store','저장소'],['emo','감정 기록']];
 function tab(k){ NAV.tab=k; replaceAll(k); }
-function buildTabbar(){ const tb=$('#tabbar'); tb.innerHTML=TABS.map(([k,n])=>`<button data-k="${k}" class="${k==='home'?'home':''}" aria-label="${n}">${TABI[k]}${k==='home'?'':`<span>${n}</span><i class="pip"></i>`}</button>`).join('');
-  tb.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k===NAV.tab&&NAV.stack.length===1){ const bd=$('.body',topS().el); bd&&bd.scrollTo({top:0,behavior:'smooth'}); return; } tab(k); }; }
-function syncTab(){ const t=topS(); const show=t&&t.el.classList.contains('has-tab'); $('#tabbar').classList.toggle('hide',!show); $$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.k===NAV.tab)); }
+function buildTabbar(){ const tb=$('#tabbar'); tb.innerHTML='<i class="blob"></i>'+TABS.map(([k,n])=>`<button data-k="${k}" aria-label="${n}">${TABI[k]}<span>${n}</span></button>`).join('');
+  tb.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k===NAV.tab&&NAV.stack.length===1){ const bd=$('.body',topS().el); bd&&bd.scrollTo({top:0,behavior:'smooth'}); return; } NAV.tab=k; placeBlob(true); setTimeout(()=>tab(k),180); }; }
+function placeBlob(pop){ const tb=$('#tabbar'), b=$(`button[data-k="${NAV.tab}"]`,tb), bl=$('.blob',tb); if(!b||!bl) return; $$('button',tb).forEach(x=>x.classList.toggle('on',x===b)); bl.style.left=(b.offsetLeft+b.offsetWidth/2)+'px'; if(pop){ bl.classList.remove('pop'); void bl.offsetWidth; bl.classList.add('pop'); } }
+function syncTab(){ const t=topS(); const show=t&&t.el.classList.contains('has-tab'); $('#tabbar').classList.toggle('hide',!show); placeBlob(); syncChrome(); }
+const META_TC=()=>document.querySelector('meta[name=theme-color]');
+function syncChrome(){ const t=topS(); if(!t) return; const c=t.el.dataset.chrome||getComputedStyle(t.el).backgroundColor; const m=META_TC(); if(m&&c) m.setAttribute('content',c); }
 /* edge swipe back */
 (function(){ let sx=0,sy=0,act=false,el=null,pv=null,dx=0;
   document.addEventListener('touchstart',e=>{ const t=e.touches[0]; const r=$('#app').getBoundingClientRect(); const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fit'))||1; if((t.clientX-r.left)/k>22||NAV.stack.length<2||$('.sheet.on,.dlg.on')) return; act=true; sx=t.clientX; sy=t.clientY; el=topS().el; pv=NAV.stack[NAV.stack.length-2].el; dx=0; },{passive:true});
