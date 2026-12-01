@@ -93,7 +93,7 @@
 .ce-tabs{display:flex;gap:4px;margin:14px 0 10px;background:var(--info);border-radius:12px;padding:4px}
 .ce-tabs button{flex:1;height:36px;border-radius:9px;font:700 13.5px var(--sans);color:var(--muted)}
 .ce-tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--sh-1)}
-.ce-panel{max-height:300px;overflow-y:auto;scrollbar-width:none;padding:2px}
+.ce-panel{padding:2px 2px 8px}
 .ce-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ce-br,.ce-op{border-radius:14px;background:var(--surface);border:1.5px solid var(--line);padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
 .ce-th{height:62px;width:84px;display:flex;align-items:flex-end;justify-content:center}

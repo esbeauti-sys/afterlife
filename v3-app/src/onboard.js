@@ -8,17 +8,18 @@ const defLook=sp=>JSON.parse(JSON.stringify((SPECIES.find(s=>s[0]===sp)||SPECIES
 function charEditor(look,species,onChange){
   const L=look; let T='br';
   const el=h(`<div class="ce"><div class="ce-stage"><div class="ce-pv"></div><button class="ce-dice" aria-label="랜덤으로 꾸미기">${IC.dice}<span>랜덤</span></button></div><div class="ce-tabs"></div><div class="ce-panel"></div></div>`);
-  const tabs=()=>L.br>=17?[['br','동물'],['eye','눈']]:[['br','종류'],['col','털색'],['pat','무늬'],['eye','눈'],['acc2','소품']];
+  const tabs=()=>L.br>=17?[['br','동물'],['col',(EML[L.br]||['몸 색'])[0]]].concat(EML[L.br]&&EML[L.br][1]?[['pc2',EML[L.br][1]]]:[]).concat([['eye','눈']]):[['br','종류'],['col','털색'],['pat','무늬'],['eye','눈'],['acc2','소품']];
   const draw=()=>{ $('.ce-pv',el).innerHTML=petL(L); const tb=$('.ce-tabs',el); if(!tabs().some(t=>t[0]===T)) T='br';
     tb.innerHTML=tabs().map(([k,n])=>`<button data-k="${k}" class="${k===T?'on':''}">${n}</button>`).join(''); tb.onclick=e=>{ const b=e.target.closest('button'); if(b){ T=b.dataset.k; draw(); } };
     const p=$('.ce-panel',el); let H='';
     if(T==='br'){ const list=BREEDS.filter(b=>species==='all'||b[0]===species); H=`<div class="ce-grid">${list.map(([t,n,i])=>`<button class="ce-br ${L.br===i?'on':''}" data-v="${i}"><span class="ce-th">${petL(Object.assign({},L,{br:i,acc2:-1,halo:0}))}</span><small>${n}</small></button>`).join('')}</div>`; }
-    if(T==='col') H=`<div class="ce-sw">${PCOL.map(([c,n])=>`<button class="${L.col===c?'on':''}" data-v="${c}"><i style="background:${c}"></i><small>${n}</small></button>`).join('')}</div>`;
+    if(T==='col'&&L.br<17) H=`<div class="ce-sw">${PCOL.map(([c,n])=>`<button class="${L.col===c?'on':''}" data-v="${c}"><i style="background:${c}"></i><small>${n}</small></button>`).join('')}</div>`;
+    if((T==='col'||T==='pc2')&&L.br>=17){ const cur=T==='col'?L.col:L.pc2; H=`<div class="ce-sw"><button class="${!cur?'on':''}" data-v=""><i class="orig" style="background:url(img/pet2/${L.br}_o.png) 50% 40%/cover #fff"></i><small>원래 색</small></button>${ECOL.map(([c,n])=>`<button class="${cur===c?'on':''}" data-v="${c}"><i style="background:${c}"></i><small>${n}</small></button>`).join('')}</div>`; }
     if(T==='pat') H=`<div class="ce-row">${PPAT.map(([k,n])=>`<button class="ce-op ${(L.pat||'none')===k?'on':''}" data-v="${k}"><span class="ce-th">${petL(Object.assign({},L,{pat:k,pc:L.pc||'#E5B6A4',acc2:-1}))}</span><small>${n}</small></button>`).join('')}</div>${L.pat&&L.pat!=='none'?`<p class="ce-lb">무늬 색</p><div class="ce-sw">${PPC.map(c=>`<button class="pc ${L.pc===c?'on':''}" data-pc="${c}"><i style="background:${c}"></i></button>`).join('')}</div>`:''}`;
     if(T==='eye') H=`<div class="ce-row">${[[1,'뜬 눈'],[0,'감은 눈']].map(([v,n])=>`<button class="ce-op ${(L.eye?1:0)===v?'on':''}" data-v="${v}"><span class="ce-th">${petL(Object.assign({},L,{eye:v,acc2:-1}))}</span><small>${n}</small></button>`).join('')}</div>`;
     if(T==='acc2') H=`<div class="ce-grid">${PACC2.map(([v,n])=>`<button class="ce-br ${L.acc2===v?'on':''}" data-v="${v}"><span class="ce-th">${petL(Object.assign({},L,{acc2:v}))}</span><small>${n}</small></button>`).join('')}</div>`;
     p.innerHTML=H;
-    p.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.pc){ L.pc=b.dataset.pc; } else { const v=b.dataset.v; if(T==='br') L.br=+v; else if(T==='col') L.col=v; else if(T==='pat'){ L.pat=v; if(!L.pc) L.pc='#E5B6A4'; } else if(T==='eye') L.eye=+v; else if(T==='acc2') L.acc2=+v; }
+    p.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.pc){ L.pc=b.dataset.pc; } else { const v=b.dataset.v; if(T==='br') L.br=+v; else if(T==='col') L.col=v||undefined; else if(T==='pc2') L.pc2=v||undefined; else if(T==='pat'){ L.pat=v; if(!L.pc) L.pc='#E5B6A4'; } else if(T==='eye') L.eye=+v; else if(T==='acc2') L.acc2=+v; }
       const sc=p.scrollTop; draw(); $('.ce-panel',el).scrollTop=sc; bump(); onChange&&onChange(L); };
   };
   const bump=()=>{ const pv=$('.ce-pv .pv',el); pv&&anim(pv,[{transform:'scale(.92)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:320,fill:'none'}); };
