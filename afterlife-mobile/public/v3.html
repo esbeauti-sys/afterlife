@@ -390,23 +390,19 @@ input.in[type=date]:not(:valid)::before,input.in[type=date][value=""]::before{co
 .hm-hint::before{content:"";position:absolute;left:50%;top:-5px;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom-color:rgba(59,48,43,.82)}
 .hm-hand svg{width:16px;height:16px;display:block}
 @keyframes hint{50%{transform:translate(-50%,-4px)}}
-.hm-keeper{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 90px);z-index:5;animation:fadeUp .6s var(--ease) .2s both}
-.hk-img{position:absolute;right:-2px;bottom:100%;width:120px;max-width:none;margin-bottom:-20px;z-index:0;filter:drop-shadow(0 4px 6px rgba(40,30,25,.18));animation:boat 4s ease-in-out infinite;pointer-events:none}
-.hk-card{position:relative;z-index:1;background:#FCF6F1;border:1.5px solid #6E5A4E;border-radius:22px;padding:20px 14px 10px;box-shadow:0 10px 26px rgba(40,30,25,.16)}
-.hk-tag{left:14px}
-.hk-q{margin:0;padding-right:4px;font:400 15.5px/1.5 var(--serif);color:var(--text);word-break:keep-all}
-.hk-q small{display:block;font:500 12.5px var(--sans);color:var(--muted);margin-top:4px}
-.hk-ttl{font:800 12px var(--sans);color:#B66F52;margin:10px 0 5px}
-.hk-todo{display:flex;flex-direction:column;gap:5px;margin-top:2px}
-.hk-todo .skel{height:42px;border-radius:12px}
-.hk-todo button{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 6px;border-radius:13px;background:var(--surface);text-align:left;box-shadow:0 1px 2px rgba(74,66,60,.05)}
-.hk-todo button:active{scale:.985}
-.hk-todo .ic{width:30px;height:30px;border-radius:10px;background:var(--secondary);display:grid;place-items:center;flex:none}
-.hk-todo .ic svg{width:18px;height:18px}
-.hk-todo b{flex:1;font:700 14px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hk-re{display:flex;align-items:center;gap:4px;margin:4px 0 0 auto;font:700 12px var(--sans);color:var(--muted);padding:4px 2px}
-.hk-re svg{width:14px;height:14px}
-.hm-keeper .hm-q{margin-top:12px}
+.hm-keeper{position:absolute;left:16px;right:16px;bottom:calc(var(--sab) + 92px);z-index:5;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:22px;background:rgba(255,254,251,.96);box-shadow:var(--sh-2);text-align:left;animation:fadeUp .6s var(--ease) .2s both}
+.hm-keeper:active{scale:.99}
+.hk-av{width:48px;height:48px;border-radius:50%;background:#C9D9E5;overflow:hidden;flex:none;display:flex;align-items:flex-end;justify-content:center}
+.hk-av img{width:84px;max-width:none;transform:translate(5px,12px)}
+.hk-tx{flex:1;min-width:0}
+.hk-tx small{display:block;font:800 11.5px var(--sans);color:#B66F52}
+.hk-tx b{display:block;font:400 15px/1.4 var(--serif);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-go{display:flex;align-items:center;gap:2px;flex:none;color:var(--muted)}
+.hk-go img{width:26px;height:26px;object-fit:contain;margin-left:-6px}
+.hk-go i{min-width:22px;height:22px;border-radius:11px;background:var(--primary);color:var(--on-primary);font:800 12px/22px var(--sans);font-style:normal;text-align:center}
+.hk-go svg{width:18px;height:18px}
+#app.tut-on .hm-keeper{opacity:0;pointer-events:none}
+#app:has(.hm-keeper) #toasts{bottom:calc(var(--sab) + 178px)}
 
 .cm-hero{position:relative;margin:4px 16px 0;height:212px;border-radius:24px;overflow:hidden;background:linear-gradient(#FBE6DB 0,#FBE9E0 61%,#C5D5E1 61%,#B9CBD9)}
 .cm-sky{position:absolute;right:22px;top:16px;width:40px;height:40px;border-radius:50%;background:radial-gradient(#FFF3D6,#FBDDB8 70%);box-shadow:0 0 30px 10px rgba(255,236,206,.7)}
@@ -1207,8 +1203,8 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
   el.insertAdjacentHTML('afterbegin',`<div class="hm-sky" style="background-image:url(img/bg-${sky}.jpg)"></div><div class="hm-cl c1"></div><div class="hm-cl c2"></div>${tm&&tm.w==='rain'?'<div class="hm-rain"></div>':''}`);
   $('.hd',el).innerHTML=`<span style="width:42px"></span><img class="hm-logo" src="img/logo-s.png" alt="AFTER LIFE"><div class="sp"></div>${bellBtn()}`;
   wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
-  const stageEl=h(`<div class="hm-stage"><div class="hm-date">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${DOW[new Date().getDay()]}요일${tm?`<button class="hm-tm"><img src="${W[tm.w].img}" alt="">${W[tm.w].label}</button>`:''}</div>
-    ${P?`<div class="hm-dd">${P.met?`${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째`:`${esc(P.name)}의 섬`}</div>`:''}
+  const stageEl=h(`<div class="hm-stage"><div class="hm-date">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${DOW[new Date().getDay()]}요일</div>
+    ${P&&P.met?`<div class="hm-dd">${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째</div>`:''}
     <div class="hm-isl"><img src="img/isl1.png" alt=""><div class="hm-pets"></div></div></div>`);
   el.appendChild(stageEl);
   const pets=$('.hm-pets',stageEl);
@@ -1216,17 +1212,11 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
     pe.onclick=()=>{ if(i!==D.cur){ D.cur=i; save(); replaceAll('home',null,false); return; } petTap(pe,p); }; pets.appendChild(pe); });
   if(P){ const b=h(`<div class="hm-say"></div>`); pets.appendChild(b); const pos=SPOTS[D.cur%4]; b.style.left=(pos[0]+50)+'px'; b.style.top=(pos[1]-46)+'px'; say(b,P); el._say=()=>say(b,P);
     if(!D.petTapped){ pets.appendChild(h(`<div class="hm-hint" style="left:${pos[0]+48}px;top:${pos[1]+104}px"><span class="hm-hand">${IC.hand}</span>${esc(P.name)}${J.eul(P.name)} 눌러 보세요</div>`)); } }
-  const tmb=$('.hm-tm',stageEl); if(tmb) tmb.onclick=()=>dayDetail(TODAY());
-  if(P){ const kc=h(`<div class="hm-keeper"><img class="hk-img" src="img/keeper.png" alt="섬지기"><div class="hk-card"><span class="tut-tag hk-tag">섬지기</span><div class="hk-body"></div></div></div>`); el.appendChild(kc);
-    const kb=$('.hk-body',kc); const load=t=>`<p class="hk-q">${t}</p><div class="hk-todo"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`;
-    const draw=async(force)=>{ if(!D.moods[TODAY()]){ kb.innerHTML=`<p class="hk-q">오늘 마음의 날씨는 어떤가요?<small>남겨 주시면 오늘 해 볼 일을 골라 드릴게요.</small></p><div class="hm-q">${WK.map(k=>`<button data-w="${k}"><img src="${W[k].img}" alt=""><span>${W[k].label}</span></button>`).join('')}</div>`;
-        kb.onclick=e=>{ const x=e.target.closest('[data-w]'); if(x) moodSheet(TODAY(),x.dataset.w); }; return; }
-      kb.onclick=null; kb.innerHTML=load(force?'다른 일을 골라 보고 있어요…':'기록을 천천히 읽고 있어요…');
-      const v=await aiRecs(force); if(!kb.isConnected) return;
-      kb.innerHTML=`<p class="hk-q"></p><div class="hk-ttl">오늘 해 볼 일</div><div class="hk-todo">${v.todos.map((t,i)=>`<button data-i="${i}"><span class="ic">${IC[AIACT[t.action].ic]||IC.sparkle}</span><b></b>${IC.chev}</button>`).join('')}</div><button class="hk-re">${IC.refresh}다른 추천 받기</button>`;
-      $('.hk-q',kb).textContent=v.greeting||''; $$('.hk-todo button',kb).forEach(x=>{ const t=v.todos[+x.dataset.i]; $('b',x).textContent=t.title; x.onclick=()=>AIACT[t.action].go(); });
-      $('.hk-re',kb).onclick=()=>draw(true); };
-    draw(); }
+  if(P){ const kc=h(`<button class="hm-keeper"><span class="hk-av"><img src="img/keeper.png" alt=""></span><span class="hk-tx"><small>섬지기</small><b></b></span><span class="hk-go"></span></button>`); el.appendChild(kc);
+    const b=$('b',kc), go=$('.hk-go',kc);
+    if(!D.moods[TODAY()]){ b.textContent='오늘 마음의 날씨를 알려 주세요'; go.innerHTML=`<img src="${W.sun.img}" alt=""><img src="${W.moon.img}" alt="">`; kc.onclick=()=>moodSheet(TODAY()); }
+    else { b.textContent='오늘 해 볼 일을 골라 두었어요'; go.innerHTML=`<i>3</i>${IC.chevR}`; kc.onclick=()=>aiSheet();
+      aiRecs().then(v=>{ if(kc.isConnected&&v.greeting) b.textContent=v.greeting; }); } }
   else { const em=h('<div class="hm-empty"><b>섬이 아이를 기다려요</b><p>우리 아이를 등록하면 이 섬에서<br>함께한 시간을 모아 갈 수 있어요.</p><button class="btn">우리 아이 등록하기</button></div>'); el.appendChild(em); $('.btn',em).onclick=()=>push('reg',{add:true}); }
   el._refresh=()=>replaceAll('home',null,false);
   return el; };
@@ -1638,7 +1628,7 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   const ST=[
     {t:`안녕하세요, 저는 이 바다의 <b>섬지기</b>예요.\nAFTER LIFE는 ${esc(nm)}${J.wa(nm)} 함께한 시간을 천천히 기억하는 섬이에요. 섬들을 짧게 소개해 드릴게요.`,go:'둘러보기 시작'},
     {sel:'.hm-isl',pad:-6,t:`가운데 섬은 <b>${esc(nm)}의 섬</b>이에요.\n${esc(nm)}${J.eul(nm)} 눌러 보면 추억 재생, 앨범, 모습 꾸미기를 바로 열 수 있어요.`},
-    {sel:'.hk-card',pad:6,t:`저는 여기서 기다릴게요. 하루에 한 번 <b>마음의 날씨</b>를 남겨 주시면\n기록을 읽고 <b>오늘 해 볼 일</b>을 골라 드려요.`},
+    {t:`하루에 한 번 <b>마음의 날씨</b>를 남겨 주세요.\n기록을 읽고 섬 아래에서 <b>오늘 해 볼 일</b>을 골라 드릴게요.`},
     {sel:'#tabbar [data-k=comm]',pad:6,t:`<b>커뮤니티</b>는 함께 기억하는 섬이에요.\n다른 보호자들과 이야기를 나누고 서로에게 꽃을 남길 수 있어요.`},
     {sel:'#tabbar [data-k=store]',pad:6,t:`<b>저장소</b>에는 사진과 앨범이 모여요.\n추억 재생으로 함께한 순간을 다시 꺼내 볼 수 있어요.`},
     {sel:'#tabbar [data-k=emo]',pad:6,t:`<b>감정 기록</b>에서는 달력으로 한 달의 마음을 돌아보고, 나에게만 보이는 글을 남길 수 있어요.`},
@@ -1646,7 +1636,7 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   ];
   let i=0; const app=$('#app');
   const ov=h(`<div class="tut"><div class="tut-dim"></div><div class="tut-spot"></div><div class="tut-box"><div class="tut-card"><span class="tut-tag">섬지기</span><p class="tut-tx"></p><div class="tut-ft"><span class="sp" style="flex:1"></span><button class="tut-sk">건너뛰기</button><button class="tut-go"></button></div></div><div class="tut-kp"><i class="tut-glow"></i><img src="img/keeper.png" alt="섬지기"></div></div></div>`);
-  app.appendChild(ov); $('#tabbar').style.zIndex=30;
+  app.appendChild(ov); app.classList.add('tut-on'); $('#tabbar').style.zIndex=30;
   const k=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fit'))||1;
   const draw=()=>{ const s=ST[i]; const spot=$('.tut-spot',ov), dim=$('.tut-dim',ov), box=$('.tut-box',ov);
     $('.tut-tx',ov).innerHTML=s.t.replace(/\n/g,'<br>');
@@ -1660,7 +1650,7 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
         box.style.bottom=above?(AH-y+(s.sel.includes('tabbar')?30:22))+'px':(AH-(y+hh)-ch-26)+'px'; }
     else { spot.style.opacity=0; dim.style.opacity=1; box.classList.remove('top','below'); box.style.bottom=''; }
     const c=$('.tut-card',ov); anim(c,[{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:320,fill:'none'}); };
-  const done=()=>{ D.tutDone=1; save(); anim(ov,[{opacity:1},{opacity:0}],{duration:260}).then(()=>ov.remove()); };
+  const done=()=>{ D.tutDone=1; save(); app.classList.remove('tut-on'); anim(ov,[{opacity:1},{opacity:0}],{duration:260}).then(()=>ov.remove()); };
   $('.tut-go',ov).onclick=()=>{ if(ST[i].last) return done(); i++; draw(); };
   $('.tut-sk',ov).onclick=done;
   anim(ov,[{opacity:0},{opacity:1}],{duration:360,fill:'none'}); setTimeout(draw,30); }
