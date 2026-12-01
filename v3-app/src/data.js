@@ -8,16 +8,16 @@ const BOARDS=[
 ];
 const BD=id=>BOARDS.find(b=>b.id===id)||BOARDS[0];
 const USERS=[
-  {id:'u1',nick:'보리언니',av:'f1',pet:{name:'보리',look:{br:0,col:'#FEE3C2',pat:'none',acc2:3,eye:1}}},
-  {id:'u2',nick:'콩떡아빠',av:'s1',pet:{name:'콩떡',look:{br:1,col:'#FED0A8',pat:'chest',pc:'#FFF8EF',acc2:-1,eye:0}}},
-  {id:'u3',nick:'나비집사',av:'f4',pet:{name:'나비',look:{br:13,col:'#C7B8BB',pat:'spot',pc:'#6E6464',acc2:-1,eye:1}}},
-  {id:'u4',nick:'두부맘',av:'f6',pet:{name:'두부',look:{br:2,col:'#FEEEDF',pat:'none',acc2:1,eye:0}}},
-  {id:'u5',nick:'호두네',av:'s3',pet:{name:'호두',look:{br:4,col:'#FED0A8',pat:'chest',pc:'#FFF8EF',acc2:-1,eye:1}}},
-  {id:'u6',nick:'초코의 하루',av:'f3',pet:{name:'초코',look:{br:3,col:'#B98B78',pat:'none',acc2:5,eye:0}}},
-  {id:'u7',nick:'모찌보호자',av:'s5',pet:{name:'모찌',look:{br:19,eye:1}}},
-  {id:'u8',nick:'라떼누나',av:'f7',pet:{name:'라떼',look:{br:9,col:'#FEE3C2',pat:'none',acc2:2,eye:1}}},
-  {id:'u9',nick:'별이를 기억해',av:'s6',pet:{name:'별이',look:{br:11,col:'#FEEEDF',pat:'back',pc:'#B98B78',acc2:-1,eye:1,halo:1}}},
-  {id:'u10',nick:'까미형',av:'s2',pet:{name:'까미',look:{br:6,col:'#6E6464',pat:'none',acc2:-1,eye:0}}},
+  {id:'u1',nick:'보리언니',av:LOOKS[0],pet:{name:'보리',look:{br:0,col:'#FEE3C2',pat:'none',acc2:3,eye:1}}},
+  {id:'u2',nick:'콩떡아빠',av:LOOKS[1],pet:{name:'콩떡',look:{br:1,col:'#FED0A8',pat:'chest',pc:'#FFF8EF',acc2:-1,eye:0}}},
+  {id:'u3',nick:'나비집사',av:LOOKS[2],pet:{name:'나비',look:{br:13,col:'#C7B8BB',pat:'spot',pc:'#6E6464',acc2:-1,eye:1}}},
+  {id:'u4',nick:'두부맘',av:LOOKS[3],pet:{name:'두부',look:{br:2,col:'#FEEEDF',pat:'none',acc2:1,eye:0}}},
+  {id:'u5',nick:'호두네',av:LOOKS[4],pet:{name:'호두',look:{br:4,col:'#FED0A8',pat:'chest',pc:'#FFF8EF',acc2:-1,eye:1}}},
+  {id:'u6',nick:'초코의 하루',av:LOOKS[5],pet:{name:'초코',look:{br:3,col:'#B98B78',pat:'none',acc2:5,eye:0}}},
+  {id:'u7',nick:'모찌보호자',av:LOOKS[6],pet:{name:'모찌',look:{br:19,eye:1}}},
+  {id:'u8',nick:'라떼누나',av:LOOKS[7],pet:{name:'라떼',look:{br:9,col:'#FEE3C2',pat:'none',acc2:2,eye:1}}},
+  {id:'u9',nick:'별이를 기억해',av:LOOKS[8],pet:{name:'별이',look:{br:11,col:'#FEEEDF',pat:'back',pc:'#B98B78',acc2:-1,eye:1,halo:1}}},
+  {id:'u10',nick:'까미형',av:LOOKS[9],pet:{name:'까미',look:{br:6,col:'#6E6464',pat:'none',acc2:-1,eye:0}}},
 ];
 const UD=id=>USERS.find(u=>u.id===id);
 const CARD_BG=['#FBE3D6','#E7EEDC','#FFF1D2','#E1EAF2','#F1E2EE','#F6E7DB'];

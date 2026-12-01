@@ -37,8 +37,7 @@ function wireCards(root,rerender){ root.onclick=e=>{ const c=e.target.closest('.
 let CF={b:'all',sort:'new'};
 SCREENS.comm=()=>{ const {el,body}=scr({title:'커뮤니티',back:false,large:true,tab:true,actions:`<button class="ib sr" aria-label="검색">${IC.search}</button>${bellBtn()}`}); wireBell(el); $('.sr',el).onclick=()=>push('csearch');
   const total=BOARDS.reduce((a,b)=>a+D.posts.filter(p=>p.b===b.id).length,0);
-  body.innerHTML=`<div class="cm-hero"><div class="cm-sky"></div><img src="img/isl3.png" alt="함께 기억하는 섬"><div class="cm-pins">${BOARDS.map(b=>`<button data-b="${b.id}" style="left:${b.x*100}%;top:${b.y*100}%"><span>${esc(b.short)}</span><i></i></button>`).join('')}</div>
-      <div class="cm-ht"><b>함께 기억하는 섬</b><small>돌탑을 누르면 그 이야기만 모아 볼 수 있어요</small></div></div>
+  body.innerHTML=`<div class="cm-hero"><div class="cm-sky"></div><img src="img/isl3.png" alt="함께 기억하는 섬"><div class="cm-ht"><b>함께 기억하는 섬</b><small>오늘도 ${(1135+D.posts.length).toLocaleString()}명의 보호자가 함께 기억하고 있어요</small></div></div>
     <div class="cm-sticky"><div class="chips">${[['all','전체']].concat(BOARDS.map(b=>[b.id,b.short])).map(([k,n])=>`<button class="chip ${CF.b===k?'on':''}" data-b="${k}">${esc(n)}</button>`).join('')}</div></div>
     <div class="cm-bar"><span class="cm-n"></span><button class="cm-sort">${IC.sort}<span></span></button></div><div class="cm-feed"></div><div class="cm-end"></div>`;
   const feed=$('.cm-feed',body);
@@ -47,11 +46,10 @@ SCREENS.comm=()=>{ const {el,body}=scr({title:'커뮤니티',back:false,large:tr
     $('.cm-n',body).innerHTML=CF.b==='all'?`이야기 <b>${L.length}</b>개`:`<b>${esc(BD(CF.b).name)}</b> · ${L.length}개`;
     $('.cm-sort span',body).textContent={new:'최신순',hot:'인기순',cm:'댓글 많은 순'}[CF.sort];
     feed.innerHTML=L.length?L.map(p=>postCard(p)).join(''):`<div class="empty"><img src="img/isl3.png" alt="" style="width:200px"><b>아직 이야기가 없어요</b><p>첫 번째 이야기를 남겨 주세요.</p></div>`;
-    $$('.chips .chip',body).forEach(c=>c.classList.toggle('on',c.dataset.b===CF.b)); $$('.cm-pins button',body).forEach(c=>c.classList.toggle('on',c.dataset.b===CF.b)); };
+    $$('.chips .chip',body).forEach(c=>c.classList.toggle('on',c.dataset.b===CF.b)); };
   const setB=b=>{ CF.b=b; draw(); const st=$('.cm-sticky',body); const y=st.offsetTop; if(body.scrollTop>y) body.scrollTo({top:y,behavior:'smooth'}); const c=$(`.chips .chip[data-b="${b}"]`,body); c&&c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); };
   $('.chips',body).onclick=e=>{ const c=e.target.closest('.chip'); if(c) setB(c.dataset.b); };
-  $('.cm-pins',body).onclick=e=>{ const c=e.target.closest('button'); if(c){ setB(CF.b===c.dataset.b?'all':c.dataset.b); setTimeout(()=>body.scrollTo({top:$('.cm-sticky',body).offsetTop,behavior:'smooth'}),60); } };
-  $('.cm-sort',body).onclick=()=>menu([['sort','최신순',()=>{ CF.sort='new'; draw(); }],['flower','인기순',()=>{ CF.sort='hot'; draw(); }],['chat','댓글 많은 순',()=>{ CF.sort='cm'; draw(); }]]);
+    $('.cm-sort',body).onclick=()=>menu([['sort','최신순',()=>{ CF.sort='new'; draw(); }],['flower','인기순',()=>{ CF.sort='hot'; draw(); }],['chat','댓글 많은 순',()=>{ CF.sort='cm'; draw(); }]]);
   wireCards(feed,draw);
   const fab=h(`<button class="fab">${IC.pen}<span>글쓰기</span></button>`); el.appendChild(fab); fab.onclick=()=>push('write',{b:CF.b!=='all'?CF.b:null});
   let ly=0; body.addEventListener('scroll',()=>{ const y=body.scrollTop; fab.classList.toggle('mini',y>ly&&y>120); ly=y; el.classList.toggle('scrolled',y>150); },{passive:true});

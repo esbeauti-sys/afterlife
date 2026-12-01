@@ -82,12 +82,12 @@ const WK=['sun','cloud','rain','moon'];
 /* ---------- avatars ---------- */
 const PPL=['f0','f1','f2','f3','f4','f5','f6','f7','s0','s1','s2','s3','s4','s5','s6','s7'];
 const avStyle=a=>`background-image:url(img/ppl/${a||'f0'}.png)`;
-const avEl=(a,cls='')=>`<span class="av ${cls}" style="${avStyle(a)}"></span>`;
+const avEl=(a,cls='')=>{ if(a&&typeof a==='object'){ const bg=AVBG[(JSON.stringify(a).length)%AVBG.length]; return `<span class="av svg ${cls}" style="background:${a.bg||bg}">${renderHead(a)}</span>`; } return `<span class="av ${cls}" style="${avStyle(a)}"></span>`; };
 
 /* ---------- state ---------- */
 const KEY='afterlife.v3';
 let D=null;
-function freshDB(){ return {v:1,onboarded:false,authed:false,me:{name:'',av:'f2'},pets:[],cur:0,photos:[],albums:[],moods:{},journal:{},posts:[],likes:{},saved:{},cLikes:{},hidden:{},noti:[],set:{mood:true,day:true,mem:true,comm:true},recent:[],drafts:{},promptDay:null,seedAt:Date.now()}; }
+function freshDB(){ return {v:1,onboarded:false,authed:false,me:{name:'',av:null},pets:[],cur:0,photos:[],albums:[],moods:{},journal:{},posts:[],likes:{},saved:{},cLikes:{},hidden:{},noti:[],set:{mood:true,day:true,mem:true,comm:true},recent:[],drafts:{},promptDay:null,seedAt:Date.now()}; }
 function load(){ try{ const s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return null; }
 let _saveT=0; function save(){ clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },120); }
 const pet=()=>D.pets[D.cur]||D.pets[0]||null;

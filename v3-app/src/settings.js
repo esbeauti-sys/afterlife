@@ -18,10 +18,27 @@ SCREENS.set=()=>{ const {el,body}=scr({title:'설정',back:false,large:true,tab:
     $('.acc',body).onclick=async()=>{ if(D.authed){ if(await dialog({title:'로그아웃할까요?',msg:'기록은 이 기기에 그대로 남아요.',ok:'로그아웃'})){ D.authed=false; save(); draw(); toast('로그아웃했어요'); } } else { toast('Google 계정에 연결하는 중…',900); await wait(900); D.authed=true; save(); draw(); toast('Google 계정으로 로그인했어요'); } };
     $('.rs',body).onclick=async()=>{ if(await dialog({title:'모든 기록을 지울까요?',msg:'아이 정보, 사진, 감정 기록, 내가 쓴 글이\n이 기기에서 모두 사라지고 되돌릴 수 없어요.',ok:'모두 지우기',danger:true})){ try{ localStorage.removeItem(KEY); indexedDB.deleteDatabase('afterlife-v3'); }catch(e){} location.reload(); } }; };
   draw(); el._refresh=draw; el._shown=draw; return el; };
-SCREENS.profile=()=>{ let av=D.me.av; const {el,body}=scr({title:'내 프로필'}); const foot=h('<div class="foot"><button class="btn">저장하기</button></div>'); el.appendChild(foot);
-  body.innerHTML=`<div class="pf-top"><span class="av xl" style="${avStyle(av)}"></span></div><div class="pad"><label class="fld"><span>닉네임</span><input class="in nk" maxlength="12" placeholder="커뮤니티에서 보일 이름이에요" value="${esc(D.me.name)}"></label><p class="rg-lb" style="margin-top:4px">나의 캐릭터</p><div class="pf-grid">${PPL.map(a=>`<button data-a="${a}" class="${a===av?'on':''}"><span class="av" style="${avStyle(a)}"></span></button>`).join('')}</div></div><div style="height:20px"></div>`;
-  $('.pf-grid',body).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; av=b.dataset.a; $$('.pf-grid button',body).forEach(x=>x.classList.toggle('on',x===b)); const t=$('.pf-top .av',body); t.style.cssText=avStyle(av); anim(t,[{transform:'scale(.9)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:320,fill:'none'}); };
-  $('.btn',foot).onclick=()=>{ const n=$('.nk',body).value.trim(); if(!n){ $('.nk',body).focus(); return toast('닉네임을 적어 주세요'); } D.me.name=n; D.me.av=av; save(); toast('프로필을 저장했어요'); pop(); setTimeout(refreshTop,380); }; return el; };
+SCREENS.profile=()=>{ const C=Object.assign(GP(),JSON.parse(JSON.stringify(D.me.av||{}))); const S0=JSON.stringify(C)+D.me.name; let T='basic';
+  const {el,body}=scr({title:'내 프로필'}); const foot=h('<div class="foot"><button class="btn">저장하기</button></div>'); el.appendChild(foot);
+  body.innerHTML=`<div class="pf-stage"><div class="pf-full"></div><span class="av xl pf-head"></span><button class="ce-dice pf-rd" aria-label="랜덤">${IC.dice}<span>랜덤</span></button></div>
+    <div class="pad"><label class="fld" style="margin-top:18px"><span>닉네임</span><input class="in nk" maxlength="12" placeholder="커뮤니티에서 보일 이름이에요" value="${esc(D.me.name)}"></label></div>
+    <div class="pad"><div class="ce-tabs pf-tabs"></div><div class="pf-panel"></div></div><div style="height:24px"></div>`;
+  const nk=$('.nk',body);
+  const opt=(title,arr,key)=>`<p class="ce-lb">${title}</p><div class="pf-chips">${arr.map(([v,n])=>`<button class="chip ${String(C[key])===String(v)?'on':''}" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</div>`;
+  const sw=(title,arr,key)=>`<p class="ce-lb">${title}</p><div class="ce-sw">${arr.map(c=>`<button class="${C[key]===c?'on':''}" data-k="${key}" data-c="${c}"><i style="background:${c}"></i></button>`).join('')}</div>`;
+  const draw=()=>{ $('.pf-full',body).innerHTML=renderP(C); const hd=$('.pf-head',body); hd.innerHTML=renderHead(C); hd.style.background=C.bg||'#FBE3D6';
+    $('.pf-tabs',body).innerHTML=[['basic','기본'],['face','얼굴'],['hair','머리'],['cloth','옷'],['acc','소품']].map(([k,n])=>`<button data-t="${k}" class="${T===k?'on':''}">${n}</button>`).join('');
+    let H=''; if(T==='basic') H=opt('방향',[[false,'정면'],[true,'옆모습']],'side')+opt('키',[['short','작은 편'],['mid','보통'],['tall','큰 편']],'tall')+sw('피부색',SKIN,'skin')+sw('프로필 배경',AVBG,'bg');
+    if(T==='face') H=opt('표정',FACE,'face'); if(T==='hair') H=opt('머리 모양',HAIRS,'hair')+sw('머리 색',HAIRC,'hairC')+opt('모자',HATS,'hat');
+    if(T==='cloth') H=opt('옷',OUTFIT,'outfit')+sw('옷 색',CLOTH,'cloth')+opt('무늬',PAT,'pat'); if(T==='acc') H=opt('들고 있는 것',HOLD,'hold')+opt('목도리',[[true,'두르기'],[false,'안 함']],'scarf');
+    $('.pf-panel',body).innerHTML=H; };
+  const bump=()=>anim($('.pf-full svg',body),[{transform:'scale(.95)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:300,fill:'none'});
+  $('.pf-tabs',body).onclick=e=>{ const b=e.target.closest('button'); if(b){ T=b.dataset.t; draw(); } };
+  $('.pf-panel',body).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(b.dataset.c) C[k]=b.dataset.c; else { const v=b.dataset.v; C[k]=v==='true'?true:v==='false'?false:v; } draw(); bump(); };
+  $('.pf-rd',body).onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; Object.assign(C,{skin:r(SKIN),hair:r(HAIRS)[0],hairC:r(HAIRC),outfit:r(OUTFIT)[0],cloth:r(CLOTH),pat:r(PAT)[0],hat:r(HATS)[0],face:r(FACE)[0],hold:r(HOLD)[0],scarf:Math.random()<.3,side:Math.random()<.3,bg:r(AVBG)}); draw(); bump(); };
+  $('.btn',foot).onclick=()=>{ const n=nk.value.trim(); if(!n){ nk.focus(); return toast('닉네임을 적어 주세요'); } D.me.name=n; D.me.av=C; save(); toast('프로필을 저장했어요'); pop(); setTimeout(refreshTop,380); };
+  el._back=async()=>{ if(JSON.stringify(C)+nk.value.trim()===S0||await dialog({title:'바꾼 내용을 저장하지 않고 나갈까요?',ok:'나가기',cancel:'계속 꾸미기'})) pop(); };
+  draw(); return el; };
 SCREENS.petInfo=(prm)=>{ const {el,body}=scr({title:''}); const draw=()=>{ const P=D.pets.find(p=>p.id===prm.pet); if(!P){ pop(); return; } const ty=P.species==='etc'?(P.etc||'다른 친구'):P.species==='cat'?'고양이':'강아지'; const br=(BREEDS.find(b=>b[2]===P.look.br)||[])[1]||'';
     const cnt=D.photos.filter(x=>x.pet===P.id).length, al=D.albums.filter(a=>a.pet===P.id).length;
     body.innerHTML=`<div class="pi-hero"><div class="pi-pv">${petL(P.look)}</div><button class="pi-lk">${IC.sparkle}모습 꾸미기</button></div><div class="pad" style="text-align:center"><h2 class="h1">${esc(P.name)}</h2><p class="cap" style="margin-top:4px">${petSub(P)}</p></div>
