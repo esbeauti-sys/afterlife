@@ -1228,7 +1228,6 @@ textarea.f-in{height:170px;padding:16px;text-align:left;line-height:1.6;resize:n
 .ps-empty{position:absolute;left:24px;right:24px;top:calc(var(--sat) + 260px);text-align:center;z-index:2}
 .ps-empty h2{font:400 20px var(--serif);margin:0 0 10px}.ps-empty p{font:400 14px/22px var(--serif);color:var(--muted);margin:0}
 #custom.step3 .c-top h2::after{content:"3 / 4";display:block;font:400 13px var(--sans);color:var(--muted);margin-top:2px}
-#island:has(.guest-bn) .isl-say{top:calc(var(--sat) + 158px)}
 
 /* ---- polish: back · settings · 25 empty · community ---- */
 .back{font-size:15px;color:#8B7262;gap:6px}.back svg{width:9px;height:14px}

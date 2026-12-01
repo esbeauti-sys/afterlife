@@ -1126,8 +1126,9 @@ const PPC=['#FED0A8','#E5B6A4','#B98B78','#FFF8EF','#6E6464'];
 const PACC2=[[-1,'없음'],[0,'뼈다귀'],[1,'고깔모자'],[2,'노란 모자'],[3,'리본'],[4,'물고기'],[5,'공']];
 const PHEAD=[[71,13],[57,7],[48,14],[76,20],[62,10],[61,5],[64,13],[60,16],[60,10],[63,12],[61,13],[78,30],[69,8],[68,10],[63,15],[58,5],[63,7],[84,1],[82,1],[55,1],[55,1],[78,1],[69,1],[51,1]];
 const HALO=b=>{ const h=PHEAD[b]||[60,8]; return `<em class="halo" style="left:${h[0]}%;top:${h[1]}%"><svg viewBox="0 0 40 14"><ellipse cx="20" cy="7" rx="17" ry="5" fill="none" stroke="#F3CF7A" stroke-width="3.2"/><ellipse cx="20" cy="7" rx="17" ry="5" fill="none" stroke="#5A3A3A" stroke-width="1" opacity=".55"/></svg></em>`; };
+const PSC={19:.8};
 function petL(o){ const b=o.br|0, m=PMETA[b]||[200,200], u=k=>`url(/img/pet2/${b}_${k}.png)`;
-  if(b>=17) return `<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}"><em style="--m:${u(o.eye?'o':'c')}"></em>${o.halo?HALO(b):''}</span>`;
+  if(b>=17) return `<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}${PSC[b]?`;scale:${PSC[b]};transform-origin:50% 100%`:''}"><em style="--m:${u(o.eye?'o':'c')}"></em>${o.halo?HALO(b):''}</span>`;
   let h=`<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}"><i style="--m:${u('mask')};--c:${o.col||'#FEEEDF'}"></i>`;
   if(o.pat&&o.pat!=='none') h+=`<i style="--m:${u(o.pat)};--c:${o.pc||'#E5B6A4'}"></i>`;
   h+=`<i style="--m:${u(o.eye?'lineo':'line')};--c:#5A3A3A"></i>`;
@@ -1281,7 +1282,7 @@ function popAll(){ const kill=[...document.querySelectorAll('.screen.pg')]; setT
 $('gLogin').onclick=()=>{ S.authed=true; S.guest=false; S.guardian=null; setWelcome(); go('gallery'); toast('Google 계정으로 로그인했어요'); };
 $('gGuest').onclick=()=>enterGuest();
 function enterGuest(){ S.guest=true; if(!S.pets.length){ S.pets.push({name:'연탄이',type:'dog',breed:'믹스견',photos:[],rep:0,met:new Date(2020,4,8),where:'with',star:null,dog:{br:7,col:'#8A8A8A',pat:'chest',pc:'#FFF8EF',acc2:-1,eye:1},code:'AL-97ZP',demo:true}); }
-  S.promptDay=TODAY(); toIsland(null,true); setTimeout(()=>{ const b=document.createElement('div'); b.className='guest-bn'; b.id='guestBn'; b.textContent='예시 섬에 오신 걸 환영해요'; $('island').appendChild(b); setTimeout(()=>{ b.style.transition='opacity .6s'; b.style.opacity='0'; setTimeout(()=>b.remove(),700); },2600); },300); }
+  S.promptDay=TODAY(); toIsland(null,true); false&&setTimeout(()=>{ const b=document.createElement('div'); b.className='guest-bn'; b.id='guestBn'; b.textContent='예시 섬에 오신 걸 환영해요'; $('island').appendChild(b); setTimeout(()=>{ b.style.transition='opacity .6s'; b.style.opacity='0'; setTimeout(()=>b.remove(),700); },2600); },300); }
 function guestGate(){ if(document.querySelector('.screen.pg.on.gate')) return; page({cls:'gate',title:'함께 기억하려면',sub:'둘러보기에서는 예시 섬을 볼 수 있어요.\n내 아이를 등록하거나 기록을 남기려면 로그인해 주세요.',
   primary:['Google로 시작하기',()=>{ S.guest=false; S.authed=true; S.pets=S.pets.filter(p=>!p.demo); $('guestBn')?.remove(); document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on','left')); NAV=['gallery']; $('gallery').classList.add('on'); setWelcome(); popAll(); }],
   link:['계속 둘러보기',()=>back()]}); }
