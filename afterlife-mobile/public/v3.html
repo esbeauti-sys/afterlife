@@ -278,7 +278,7 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 .ce-tabs{display:flex;gap:4px;margin:14px 0 10px;background:var(--info);border-radius:12px;padding:4px}
 .ce-tabs button{flex:1;height:36px;border-radius:9px;font:700 13.5px var(--sans);color:var(--muted)}
 .ce-tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--sh-1)}
-.ce-panel{max-height:300px;overflow-y:auto;scrollbar-width:none;padding:2px}
+.ce-panel{padding:2px 2px 8px}
 .ce-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ce-br,.ce-op{border-radius:14px;background:var(--surface);border:1.5px solid var(--line);padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
 .ce-th{height:62px;width:84px;display:flex;align-items:flex-end;justify-content:center}
@@ -662,8 +662,12 @@ const PACC2=[[-1,'없음'],[0,'뼈다귀'],[1,'고깔모자'],[2,'노란 모자'
 const PHEAD=[[71,13],[57,7],[48,14],[76,20],[62,10],[61,5],[64,13],[60,16],[60,10],[63,12],[61,13],[78,30],[69,8],[68,10],[63,15],[58,5],[63,7],[84,1],[82,1],[55,1],[55,1],[78,1],[69,1],[51,1]];
 const HALO=b=>{ const h=PHEAD[b]||[60,8]; return `<em class="halo" style="left:${h[0]}%;top:${h[1]}%"><svg viewBox="0 0 40 14"><ellipse cx="20" cy="7" rx="17" ry="5" fill="none" stroke="#F3CF7A" stroke-width="3.2"/><ellipse cx="20" cy="7" rx="17" ry="5" fill="none" stroke="#5A3A3A" stroke-width="1" opacity=".55"/></svg></em>`; };
 const PSC={19:.8};
+const EML={17:['몸 색','등껍질 색'],18:['몸 색'],19:['털 색','배 색'],20:['가시 색','얼굴 색'],21:['깃털 색','배 색'],22:['몸 색'],23:['털 색']};
+const ECOL=[['#FEEEDF','크림'],['#FEE3C2','버터'],['#FED0A8','살구'],['#EED2C2','베이지'],['#D6ACA1','코코아'],['#C7B8BB','그레이'],['#8A8A8A','차콜'],['#CFE0B4','연두'],['#A9C98F','초록'],['#F6DE8D','노랑'],['#BFD7EA','하늘'],['#F3C5CB','분홍'],['#FFFFFF','하양']];
 function petL(o){ o=o||{}; const b=o.br|0, m=PMETA[b]||[200,200], u=k=>`url(img/pet2/${b}_${k}.png)`, sc=PSC[b]?`;scale:${PSC[b]};transform-origin:50% 100%`:'';
-  if(b>=17) return `<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}${sc}"><em style="--m:${u(o.eye?'o':'c')}"></em>${o.halo?HALO(b):''}</span>`;
+  if(b>=17){ const t2=o.pc2&&EML[b]&&EML[b][1]; let x=`<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}${sc}"><em style="--m:${u(o.eye?'o':'c')}"></em>`;
+    if(o.col) x+=`<i style="--m:${u('m1')};--c:${o.col}"></i>`; if(t2) x+=`<i style="--m:${u('m2')};--c:${o.pc2}"></i>`; if(o.col||t2) x+=`<em style="--m:${u(o.eye?'lo':'lc')}"></em>`;
+    return x+(o.halo?HALO(b):'')+'</span>'; }
   let h=`<span class="pv" style="aspect-ratio:${m[0]}/${m[1]}${sc}"><i style="--m:${u('mask')};--c:${o.col||'#FEEEDF'}"></i>`;
   if(o.pat&&o.pat!=='none') h+=`<i style="--m:${u(o.pat)};--c:${o.pc||'#E5B6A4'}"></i>`;
   h+=`<i style="--m:${u(o.eye?'lineo':'line')};--c:#5A3A3A"></i>`;
@@ -991,17 +995,18 @@ const defLook=sp=>JSON.parse(JSON.stringify((SPECIES.find(s=>s[0]===sp)||SPECIES
 function charEditor(look,species,onChange){
   const L=look; let T='br';
   const el=h(`<div class="ce"><div class="ce-stage"><div class="ce-pv"></div><button class="ce-dice" aria-label="랜덤으로 꾸미기">${IC.dice}<span>랜덤</span></button></div><div class="ce-tabs"></div><div class="ce-panel"></div></div>`);
-  const tabs=()=>L.br>=17?[['br','동물'],['eye','눈']]:[['br','종류'],['col','털색'],['pat','무늬'],['eye','눈'],['acc2','소품']];
+  const tabs=()=>L.br>=17?[['br','동물'],['col',(EML[L.br]||['몸 색'])[0]]].concat(EML[L.br]&&EML[L.br][1]?[['pc2',EML[L.br][1]]]:[]).concat([['eye','눈']]):[['br','종류'],['col','털색'],['pat','무늬'],['eye','눈'],['acc2','소품']];
   const draw=()=>{ $('.ce-pv',el).innerHTML=petL(L); const tb=$('.ce-tabs',el); if(!tabs().some(t=>t[0]===T)) T='br';
     tb.innerHTML=tabs().map(([k,n])=>`<button data-k="${k}" class="${k===T?'on':''}">${n}</button>`).join(''); tb.onclick=e=>{ const b=e.target.closest('button'); if(b){ T=b.dataset.k; draw(); } };
     const p=$('.ce-panel',el); let H='';
     if(T==='br'){ const list=BREEDS.filter(b=>species==='all'||b[0]===species); H=`<div class="ce-grid">${list.map(([t,n,i])=>`<button class="ce-br ${L.br===i?'on':''}" data-v="${i}"><span class="ce-th">${petL(Object.assign({},L,{br:i,acc2:-1,halo:0}))}</span><small>${n}</small></button>`).join('')}</div>`; }
-    if(T==='col') H=`<div class="ce-sw">${PCOL.map(([c,n])=>`<button class="${L.col===c?'on':''}" data-v="${c}"><i style="background:${c}"></i><small>${n}</small></button>`).join('')}</div>`;
+    if(T==='col'&&L.br<17) H=`<div class="ce-sw">${PCOL.map(([c,n])=>`<button class="${L.col===c?'on':''}" data-v="${c}"><i style="background:${c}"></i><small>${n}</small></button>`).join('')}</div>`;
+    if((T==='col'||T==='pc2')&&L.br>=17){ const cur=T==='col'?L.col:L.pc2; H=`<div class="ce-sw"><button class="${!cur?'on':''}" data-v=""><i class="orig" style="background:url(img/pet2/${L.br}_o.png) 50% 40%/cover #fff"></i><small>원래 색</small></button>${ECOL.map(([c,n])=>`<button class="${cur===c?'on':''}" data-v="${c}"><i style="background:${c}"></i><small>${n}</small></button>`).join('')}</div>`; }
     if(T==='pat') H=`<div class="ce-row">${PPAT.map(([k,n])=>`<button class="ce-op ${(L.pat||'none')===k?'on':''}" data-v="${k}"><span class="ce-th">${petL(Object.assign({},L,{pat:k,pc:L.pc||'#E5B6A4',acc2:-1}))}</span><small>${n}</small></button>`).join('')}</div>${L.pat&&L.pat!=='none'?`<p class="ce-lb">무늬 색</p><div class="ce-sw">${PPC.map(c=>`<button class="pc ${L.pc===c?'on':''}" data-pc="${c}"><i style="background:${c}"></i></button>`).join('')}</div>`:''}`;
     if(T==='eye') H=`<div class="ce-row">${[[1,'뜬 눈'],[0,'감은 눈']].map(([v,n])=>`<button class="ce-op ${(L.eye?1:0)===v?'on':''}" data-v="${v}"><span class="ce-th">${petL(Object.assign({},L,{eye:v,acc2:-1}))}</span><small>${n}</small></button>`).join('')}</div>`;
     if(T==='acc2') H=`<div class="ce-grid">${PACC2.map(([v,n])=>`<button class="ce-br ${L.acc2===v?'on':''}" data-v="${v}"><span class="ce-th">${petL(Object.assign({},L,{acc2:v}))}</span><small>${n}</small></button>`).join('')}</div>`;
     p.innerHTML=H;
-    p.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.pc){ L.pc=b.dataset.pc; } else { const v=b.dataset.v; if(T==='br') L.br=+v; else if(T==='col') L.col=v; else if(T==='pat'){ L.pat=v; if(!L.pc) L.pc='#E5B6A4'; } else if(T==='eye') L.eye=+v; else if(T==='acc2') L.acc2=+v; }
+    p.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.pc){ L.pc=b.dataset.pc; } else { const v=b.dataset.v; if(T==='br') L.br=+v; else if(T==='col') L.col=v||undefined; else if(T==='pc2') L.pc2=v||undefined; else if(T==='pat'){ L.pat=v; if(!L.pc) L.pc='#E5B6A4'; } else if(T==='eye') L.eye=+v; else if(T==='acc2') L.acc2=+v; }
       const sc=p.scrollTop; draw(); $('.ce-panel',el).scrollTop=sc; bump(); onChange&&onChange(L); };
   };
   const bump=()=>{ const pv=$('.ce-pv .pv',el); pv&&anim(pv,[{transform:'scale(.92)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:320,fill:'none'}); };
