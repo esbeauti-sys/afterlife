@@ -10,12 +10,13 @@ export default function Home() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const html = await (await fetch('/proto/markup.html')).text();
+      const v = Date.now();
+      const html = await (await fetch('/proto/markup.html?v=' + v, { cache: 'no-store' })).text();
       if (!alive || !root.current) return;
       root.current.innerHTML = html;
-      await load('/proto/fit.js');
-      await load('/proto/dog.js');
-      await load('/proto/app.js');
+      await load('/proto/fit.js?v=' + v);
+      await load('/proto/dog.js?v=' + v);
+      await load('/proto/app.js?v=' + v);
     })();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
     return () => { alive = false; };
