@@ -29,7 +29,7 @@ function charEditor(look,species,onChange){
 
 /* ---------- splash ---------- */
 SCREENS.splash=()=>{ const el=h(`<section class="splash"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
-  let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); } else replaceAll('intro'); };
+  let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); } else replaceAll('intro'); };
   el.onclick=next; setTimeout(next,2900); return el; };
 
 /* ---------- intro pager ---------- */
@@ -98,5 +98,5 @@ SCREENS.regPhotos=(p)=>{ const P=D.pets.find(x=>x.id===p.pet); let ids=[];
 SCREENS.arrive=(p)=>{ const P=D.pets.find(x=>x.id===p.pet);
   const el=h(`<section class="arrive"><div class="ar-sky"></div><div class="ar-sea"></div><div class="ar-isl"><img src="img/isl1.png" alt=""><div class="ar-pet">${petL(P.look)}</div><i class="ar-sp s1"></i><i class="ar-sp s2"></i><i class="ar-sp s3"></i></div>
     <div class="ar-tx"><h2 class="h1">${esc(P.name)}${J.ga(P.name)} 섬에<br>도착했어요</h2><p class="p">이제 이곳에서 함께한 시간을<br>천천히 모아 가요.</p></div><div class="foot"><button class="btn">섬으로 가기</button></div></section>`);
-  $('.btn',el).onclick=()=>{ D.onboarded=true; save(); NAV.tab='home'; replaceAll('home'); };
+  $('.btn',el).onclick=()=>{ const first=!D.onboarded; D.onboarded=true; save(); NAV.tab='home'; replaceAll('home'); if(first&&!D.tutDone) setTimeout(()=>tutorial(),900); };
   return el; };

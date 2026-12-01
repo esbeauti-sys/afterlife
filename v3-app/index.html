@@ -607,6 +607,30 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 .info-b{display:flex;gap:10px;padding:14px 16px;border-radius:14px;background:var(--info);font:500 13px/1.7 var(--sans);color:var(--text-2);margin-top:12px}
 .info-b svg{width:18px;height:18px;flex:none;margin-top:2px}
 
+.tut{position:absolute;inset:0;z-index:90}
+.tut-dim{position:absolute;inset:0;background:rgba(40,30,25,.42);transition:opacity .35s}
+.tut-spot{position:absolute;box-shadow:0 0 0 2000px rgba(40,30,25,.42),0 0 0 4px rgba(255,244,236,.35),0 0 26px 8px rgba(255,244,236,.55);outline:2px dashed rgba(255,255,255,.9);outline-offset:6px;transition:all .45s var(--ease);pointer-events:none;opacity:0}
+.tut-box{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px);display:flex;flex-direction:column;align-items:center;transition:bottom .45s var(--ease)}
+.tut-card{position:relative;width:calc(100% - 32px);background:#FCF6F1;border:1.5px solid #6E5A4E;border-radius:22px;padding:24px 20px 16px;box-shadow:0 10px 30px rgba(40,30,25,.25)}
+.tut-card::after{content:"";position:absolute;left:58%;bottom:-11px;width:18px;height:18px;background:#FCF6F1;border-right:1.5px solid #6E5A4E;border-bottom:1.5px solid #6E5A4E;transform:rotate(45deg)}
+.tut-tag{position:absolute;left:16px;top:-15px;height:30px;padding:0 14px;border-radius:15px;background:#E9A3A6;border:1.5px solid #6E5A4E;font:700 14px/27px var(--sans);color:#4A3530;transform:rotate(-3deg)}
+.tut-card::before{content:"";position:absolute;right:14px;top:-9px;width:16px;height:16px;border-radius:50%;background:radial-gradient(#FBD27C 30%,#F3A5A5 32%);box-shadow:-10px 4px 0 -3px #9DB287}
+.tut-tx{font:400 16.5px/1.8 var(--serif);color:var(--text);margin:0;word-break:keep-all}
+.tut-tx b{font-weight:700;color:#9A4A3A}
+.tut-ft{display:flex;align-items:center;gap:10px;margin-top:16px}
+.tut-dots{display:flex;gap:6px;flex:1}
+.tut-dots i{width:8px;height:8px;border-radius:50%;border:1.3px solid #6E5A4E;transition:.25s}
+.tut-dots i.on{background:#4A423C;border-color:#4A423C}
+.tut-sk{font:600 13.5px var(--sans);color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px}
+.tut-go{height:42px;padding:0 18px;border-radius:12px;background:var(--primary);color:#fff;font:700 14.5px var(--sans)}
+.tut-kp{position:relative;width:230px;margin-top:6px;margin-left:60px;animation:boat 4s ease-in-out infinite}
+.tut-kp img{width:230px;filter:drop-shadow(0 6px 8px rgba(40,30,25,.25))}
+.tut-glow{position:absolute;left:4px;top:4px;width:44px;height:44px;border-radius:50%;background:radial-gradient(rgba(255,226,140,.85),rgba(255,226,140,0) 70%);animation:glow 2.6s ease-in-out infinite}
+@keyframes boat{50%{transform:translateY(-5px) rotate(-1deg)}}
+@keyframes glow{50%{opacity:.55;transform:scale(1.15)}}
+.tut-box.top .tut-kp{display:none}
+.tut-box.top .tut-card::after{left:auto;right:var(--ax,50%)}
+
 </style>
 </head>
 <body>
@@ -879,7 +903,7 @@ function charEditor(look,species,onChange){
 
 /* ---------- splash ---------- */
 SCREENS.splash=()=>{ const el=h(`<section class="splash"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
-  let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); } else replaceAll('intro'); };
+  let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); } else replaceAll('intro'); };
   el.onclick=next; setTimeout(next,2900); return el; };
 
 /* ---------- intro pager ---------- */
@@ -948,7 +972,7 @@ SCREENS.regPhotos=(p)=>{ const P=D.pets.find(x=>x.id===p.pet); let ids=[];
 SCREENS.arrive=(p)=>{ const P=D.pets.find(x=>x.id===p.pet);
   const el=h(`<section class="arrive"><div class="ar-sky"></div><div class="ar-sea"></div><div class="ar-isl"><img src="img/isl1.png" alt=""><div class="ar-pet">${petL(P.look)}</div><i class="ar-sp s1"></i><i class="ar-sp s2"></i><i class="ar-sp s3"></i></div>
     <div class="ar-tx"><h2 class="h1">${esc(P.name)}${J.ga(P.name)} 섬에<br>도착했어요</h2><p class="p">이제 이곳에서 함께한 시간을<br>천천히 모아 가요.</p></div><div class="foot"><button class="btn">섬으로 가기</button></div></section>`);
-  $('.btn',el).onclick=()=>{ D.onboarded=true; save(); NAV.tab='home'; replaceAll('home'); };
+  $('.btn',el).onclick=()=>{ const first=!D.onboarded; D.onboarded=true; save(); NAV.tab='home'; replaceAll('home'); if(first&&!D.tutDone) setTimeout(()=>tutorial(),900); };
   return el; };
 
 /* =========================================================
@@ -1305,12 +1329,12 @@ SCREENS.set=()=>{ const {el,body}=scr({title:'설정',back:false,large:true,tab:
       <div class="sec-t">우리 아이</div><div class="grp">${D.pets.map((p,i)=>`<button class="row pt" data-i="${i}"><span class="pet-av">${petL(p.look)}</span><span class="tx"><b>${esc(p.name)}${p.shared?' <span class="badge" style="height:20px;font-size:11px">공동 보호</span>':''}</b><small>${petSub(p)}</small></span>${IC.chev}</button>`).join('')}
         <button class="row add"><span class="ic">${IC.plus}</span><span class="tx"><b>아이 추가하기</b></span></button></div>
       <div class="sec-t">함께하기</div><div class="grp"><button class="row inv"><span class="ic">${IC.users}</span><span class="tx"><b>공동 보호자로 참여하기</b><small>초대 코드로 함께 기억해요</small></span>${IC.chev}</button></div>
-      <div class="sec-t">앱</div><div class="grp"><button class="row nt"><span class="ic">${IC.bell}</span><span class="tx"><b>알림 설정</b></span>${IC.chev}</button><button class="row ins"><span class="ic">${IC.phone}</span><span class="tx"><b>앱으로 설치하기</b><small>홈 화면에 AFTER LIFE 추가</small></span>${IC.chev}</button></div>
+      <div class="sec-t">앱</div><div class="grp"><button class="row nt"><span class="ic">${IC.bell}</span><span class="tx"><b>알림 설정</b></span>${IC.chev}</button><button class="row tut-r"><span class="ic">${IC.sparkle}</span><span class="tx"><b>섬지기 안내 다시 보기</b><small>섬 곳곳을 다시 소개받아요</small></span>${IC.chev}</button><button class="row ins"><span class="ic">${IC.phone}</span><span class="tx"><b>앱으로 설치하기</b><small>홈 화면에 AFTER LIFE 추가</small></span>${IC.chev}</button></div>
       <div class="sec-t">계정</div><div class="grp"><button class="row acc"><span class="ic">${IC.user}</span><span class="tx"><b>${D.authed?'로그아웃':'Google로 로그인하기'}</b><small>${D.authed?'기록은 이 기기에 그대로 남아요':'다른 기기에서도 기록을 이어 볼 수 있어요'}</small></span></button><button class="row rs"><span class="ic" style="color:var(--danger)">${IC.trash}</span><span class="tx"><b style="color:var(--danger)">모든 기록 지우기</b></span></button></div>
       <p class="st-ver">AFTER LIFE · 버전 3.0</p>`;
     $('.st-pf',body).onclick=()=>push('profile'); $$('.st-act button',body).forEach(b=>b.onclick=()=>push('myPosts',{seg:b.dataset.s}));
     $$('.pt',body).forEach(r=>r.onclick=()=>push('petInfo',{pet:D.pets[+r.dataset.i].id})); $('.add',body).onclick=()=>{ if(D.pets.length>=4) return toast('지금은 네 마리까지 함께할 수 있어요'); push('reg',{add:true}); };
-    $('.inv',body).onclick=()=>push('invite'); $('.nt',body).onclick=()=>push('notiSet'); $('.ins',body).onclick=()=>push('install');
+    $('.inv',body).onclick=()=>push('invite'); $('.nt',body).onclick=()=>push('notiSet'); $('.ins',body).onclick=()=>push('install'); $('.tut-r',body).onclick=()=>{ NAV.tab='home'; replaceAll('home'); setTimeout(()=>tutorial(true),500); };
     $('.acc',body).onclick=async()=>{ if(D.authed){ if(await dialog({title:'로그아웃할까요?',msg:'기록은 이 기기에 그대로 남아요.',ok:'로그아웃'})){ D.authed=false; save(); draw(); toast('로그아웃했어요'); } } else { toast('Google 계정에 연결하는 중…',900); await wait(900); D.authed=true; save(); draw(); toast('Google 계정으로 로그인했어요'); } };
     $('.rs',body).onclick=async()=>{ if(await dialog({title:'모든 기록을 지울까요?',msg:'아이 정보, 사진, 감정 기록, 내가 쓴 글이\n이 기기에서 모두 사라지고 되돌릴 수 없어요.',ok:'모두 지우기',danger:true})){ try{ localStorage.removeItem(KEY); indexedDB.deleteDatabase('afterlife-v3'); }catch(e){} location.reload(); } }; };
   draw(); el._refresh=draw; el._shown=draw; return el; };
@@ -1364,6 +1388,38 @@ SCREENS.install=()=>{ const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(
   const go=$('.go',body); if(go) go.onclick=async()=>{ if(window.__bip){ window.__bip.prompt(); try{ await window.__bip.userChoice; }catch(e){} window.__bip=null; } else copyText(APP_URL,'설치 주소를 복사했어요'); }; return el; };
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.__bip=e; });
 
+/* =========================================================
+   섬지기 안내 (튜토리얼 코치마크)
+   ========================================================= */
+function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NAV.tab='home'; replaceAll('home',null,false); }
+  const P=pet(); const nm=P?P.name:'우리 아이';
+  const ST=[
+    {t:`안녕하세요, 저는 이 바다의 <b>섬지기</b>예요.\nAFTER LIFE는 ${esc(nm)}${J.wa(nm)} 함께한 시간을 천천히 기억하는 섬이에요. 섬들을 짧게 소개해 드릴게요.`,go:'둘러보기 시작'},
+    {sel:'.hm-isl',pad:-6,t:`가운데 섬은 <b>${esc(nm)}의 섬</b>이에요.\n아이를 누르면 반겨 주고, 두 번 누르면 추억과 아이 정보를 볼 수 있어요.`},
+    {sel:'.hm-card',pad:8,t:`하루에 한 번, <b>마음의 날씨</b>를 남겨 주세요.\n남긴 마음은 감정 기록 달력에 차곡차곡 쌓여요.`},
+    {sel:'#tabbar [data-k=comm]',pad:6,t:`<b>커뮤니티</b>는 함께 기억하는 섬이에요.\n다른 보호자들과 이야기를 나누고 서로에게 꽃을 남길 수 있어요.`},
+    {sel:'#tabbar [data-k=store]',pad:6,t:`<b>저장소</b>에는 사진과 앨범이 모여요.\n추억 재생으로 함께한 순간을 다시 꺼내 볼 수 있어요.`},
+    {sel:'#tabbar [data-k=emo]',pad:6,t:`<b>감정 기록</b>에서는 달력으로 한 달의 마음을 돌아보고, 나에게만 보이는 글을 남길 수 있어요.`},
+    {sel:'#tabbar [data-k=set]',pad:6,t:`길을 잃으면 <b>설정</b>을 찾아 주세요.\n아이 정보와 공동 보호자, 알림을 바꿀 수 있고 저를 다시 부를 수도 있어요.`,go:'시작하기',last:1},
+  ];
+  let i=0; const app=$('#app');
+  const ov=h(`<div class="tut"><div class="tut-dim"></div><div class="tut-spot"></div><div class="tut-box"><div class="tut-card"><span class="tut-tag">섬지기</span><p class="tut-tx"></p><div class="tut-ft"><div class="tut-dots">${ST.map(()=>'<i></i>').join('')}</div><button class="tut-sk">건너뛰기</button><button class="tut-go"></button></div></div><div class="tut-kp"><i class="tut-glow"></i><img src="img/keeper.png" alt="섬지기"></div></div></div>`);
+  app.appendChild(ov); $('#tabbar').style.zIndex=30;
+  const k=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fit'))||1;
+  const draw=()=>{ const s=ST[i]; const spot=$('.tut-spot',ov), dim=$('.tut-dim',ov), box=$('.tut-box',ov);
+    $('.tut-tx',ov).innerHTML=s.t.replace(/\n/g,'<br>'); $$('.tut-dots i',ov).forEach((d,j)=>d.classList.toggle('on',j===i));
+    $('.tut-go',ov).textContent=(s.go||'다음')+(s.last?'':' →'); $('.tut-sk',ov).hidden=!!s.last;
+    const t=s.sel&&$(s.sel); if(t){ const a=app.getBoundingClientRect(), r=t.getBoundingClientRect(), f=k(), p=s.pad||0;
+        const x=(r.left-a.left)/f-p, y=(r.top-a.top)/f-p, w=r.width/f+p*2, hh=r.height/f+p*2;
+        Object.assign(spot.style,{left:x+'px',top:y+'px',width:w+'px',height:hh+'px',opacity:1,borderRadius:s.sel.includes('tabbar')?'50%':'28px'}); dim.style.opacity=0;
+        const AH=app.getBoundingClientRect().height/f; const low=y+hh/2>AH*.5; box.classList.toggle('top',low); box.style.setProperty('--ax',Math.max(24,Math.min(330,386-(x+w/2)-9))+'px'); box.style.bottom=low?(AH-y+(s.sel.includes('tabbar')?30:22))+'px':''; }
+    else { spot.style.opacity=0; dim.style.opacity=1; box.classList.remove('top'); box.style.bottom=''; }
+    const c=$('.tut-card',ov); anim(c,[{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:320,fill:'none'}); };
+  const done=()=>{ D.tutDone=1; save(); anim(ov,[{opacity:1},{opacity:0}],{duration:260}).then(()=>ov.remove()); };
+  $('.tut-go',ov).onclick=()=>{ if(ST[i].last) return done(); i++; draw(); };
+  $('.tut-sk',ov).onclick=done;
+  anim(ov,[{opacity:0},{opacity:1}],{duration:360,fill:'none'}); setTimeout(draw,30); }
+
 /* ---------- boot ---------- */
 (async function(){ D=load(); if(!D||D.v!==1){ D=freshDB(); }
   if(!D.posts||!D.posts.length){ D.posts=seedPosts(); }
@@ -1372,7 +1428,7 @@ addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.__bip=e; 
   if(location.hash==='#reset'){ try{ localStorage.removeItem(KEY); }catch(e){} location.hash=''; location.reload(); return; }
   replaceAll('splash',null,false);
   /* daily prompt for mood */
-  setInterval(()=>{ if(D.onboarded&&D.set.mood&&!D.moods[TODAY()]&&D.promptDay!==TODAY()&&NAV.tab==='home'&&NAV.stack.length===1&&!$('.sheet.on')){ D.promptDay=TODAY(); save(); setTimeout(()=>moodSheet(TODAY()),400); } },1500);
+  setInterval(()=>{ if(D.onboarded&&D.tutDone&&D.set.mood&&!D.moods[TODAY()]&&D.promptDay!==TODAY()&&NAV.tab==='home'&&NAV.stack.length===1&&!$('.sheet.on')){ D.promptDay=TODAY(); save(); setTimeout(()=>moodSheet(TODAY()),400); } },1500);
   /* anniversary */
   if(D.set.day) D.pets.forEach(p=>{ if(!p.met) return; const n=dday(p.met); const k='ann'+p.id+TODAY(); if((n%100===0||kd(p.met).getMonth()===new Date().getMonth()&&kd(p.met).getDate()===new Date().getDate())&&!D[k]){ D[k]=1; notify('day',`오늘은 ${p.name}${J.wa(p.name)} 함께한 지 ${n.toLocaleString()}일째 되는 날이에요`,{tab:'home'},true); } });
 })();

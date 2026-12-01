@@ -1,0 +1,23 @@
+.tut{position:absolute;inset:0;z-index:90}
+.tut-dim{position:absolute;inset:0;background:rgba(40,30,25,.42);transition:opacity .35s}
+.tut-spot{position:absolute;box-shadow:0 0 0 2000px rgba(40,30,25,.42),0 0 0 4px rgba(255,244,236,.35),0 0 26px 8px rgba(255,244,236,.55);outline:2px dashed rgba(255,255,255,.9);outline-offset:6px;transition:all .45s var(--ease);pointer-events:none;opacity:0}
+.tut-box{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px);display:flex;flex-direction:column;align-items:center;transition:bottom .45s var(--ease)}
+.tut-card{position:relative;width:calc(100% - 32px);background:#FCF6F1;border:1.5px solid #6E5A4E;border-radius:22px;padding:24px 20px 16px;box-shadow:0 10px 30px rgba(40,30,25,.25)}
+.tut-card::after{content:"";position:absolute;left:58%;bottom:-11px;width:18px;height:18px;background:#FCF6F1;border-right:1.5px solid #6E5A4E;border-bottom:1.5px solid #6E5A4E;transform:rotate(45deg)}
+.tut-tag{position:absolute;left:16px;top:-15px;height:30px;padding:0 14px;border-radius:15px;background:#E9A3A6;border:1.5px solid #6E5A4E;font:700 14px/27px var(--sans);color:#4A3530;transform:rotate(-3deg)}
+.tut-card::before{content:"";position:absolute;right:14px;top:-9px;width:16px;height:16px;border-radius:50%;background:radial-gradient(#FBD27C 30%,#F3A5A5 32%);box-shadow:-10px 4px 0 -3px #9DB287}
+.tut-tx{font:400 16.5px/1.8 var(--serif);color:var(--text);margin:0;word-break:keep-all}
+.tut-tx b{font-weight:700;color:#9A4A3A}
+.tut-ft{display:flex;align-items:center;gap:10px;margin-top:16px}
+.tut-dots{display:flex;gap:6px;flex:1}
+.tut-dots i{width:8px;height:8px;border-radius:50%;border:1.3px solid #6E5A4E;transition:.25s}
+.tut-dots i.on{background:#4A423C;border-color:#4A423C}
+.tut-sk{font:600 13.5px var(--sans);color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px}
+.tut-go{height:42px;padding:0 18px;border-radius:12px;background:var(--primary);color:#fff;font:700 14.5px var(--sans)}
+.tut-kp{position:relative;width:230px;margin-top:6px;margin-left:60px;animation:boat 4s ease-in-out infinite}
+.tut-kp img{width:230px;filter:drop-shadow(0 6px 8px rgba(40,30,25,.25))}
+.tut-glow{position:absolute;left:4px;top:4px;width:44px;height:44px;border-radius:50%;background:radial-gradient(rgba(255,226,140,.85),rgba(255,226,140,0) 70%);animation:glow 2.6s ease-in-out infinite}
+@keyframes boat{50%{transform:translateY(-5px) rotate(-1deg)}}
+@keyframes glow{50%{opacity:.55;transform:scale(1.15)}}
+.tut-box.top .tut-kp{display:none}
+.tut-box.top .tut-card::after{left:auto;right:var(--ax,50%)}

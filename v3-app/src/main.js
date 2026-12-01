@@ -6,7 +6,7 @@
   if(location.hash==='#reset'){ try{ localStorage.removeItem(KEY); }catch(e){} location.hash=''; location.reload(); return; }
   replaceAll('splash',null,false);
   /* daily prompt for mood */
-  setInterval(()=>{ if(D.onboarded&&D.set.mood&&!D.moods[TODAY()]&&D.promptDay!==TODAY()&&NAV.tab==='home'&&NAV.stack.length===1&&!$('.sheet.on')){ D.promptDay=TODAY(); save(); setTimeout(()=>moodSheet(TODAY()),400); } },1500);
+  setInterval(()=>{ if(D.onboarded&&D.tutDone&&D.set.mood&&!D.moods[TODAY()]&&D.promptDay!==TODAY()&&NAV.tab==='home'&&NAV.stack.length===1&&!$('.sheet.on')){ D.promptDay=TODAY(); save(); setTimeout(()=>moodSheet(TODAY()),400); } },1500);
   /* anniversary */
   if(D.set.day) D.pets.forEach(p=>{ if(!p.met) return; const n=dday(p.met); const k='ann'+p.id+TODAY(); if((n%100===0||kd(p.met).getMonth()===new Date().getMonth()&&kd(p.met).getDate()===new Date().getDate())&&!D[k]){ D[k]=1; notify('day',`오늘은 ${p.name}${J.wa(p.name)} 함께한 지 ${n.toLocaleString()}일째 되는 날이에요`,{tab:'home'},true); } });
 })();
