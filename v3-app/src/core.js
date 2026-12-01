@@ -85,7 +85,7 @@ const avStyle=a=>`background-image:url(img/ppl/${a||'f0'}.png)`;
 const avEl=(a,cls='')=>{ if(a&&typeof a==='object'){ const bg=AVBG[(JSON.stringify(a).length)%AVBG.length]; return `<span class="av svg ${cls}" style="background:${a.bg||bg}">${renderHead(a)}</span>`; } return `<span class="av ${cls}" style="${avStyle(a)}"></span>`; };
 
 /* ---------- state ---------- */
-const KEY='afterlife.v3';
+const KEY='afterlife.v3.1'; const OLD_KEYS=['afterlife.v3'];
 let D=null;
 function freshDB(){ return {v:1,onboarded:false,authed:false,me:{name:'',av:null},pets:[],cur:0,photos:[],albums:[],moods:{},journal:{},posts:[],likes:{},saved:{},cLikes:{},hidden:{},noti:[],set:{mood:true,day:true,mem:true,comm:true},recent:[],drafts:{},promptDay:null,seedAt:Date.now()}; }
 function load(){ try{ const s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return null; }

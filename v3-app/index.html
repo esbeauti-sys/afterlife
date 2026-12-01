@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AFTER LIFE">
 <title>AFTER LIFE</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<link rel="icon" href="/icons/icon-192.png">
+<script>if(/vercel\.app$/.test(location.hostname)&&"serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function(){}); addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/earlyaccess/jejumyeongjo.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap">
 <style>
@@ -846,7 +850,7 @@ const avStyle=a=>`background-image:url(img/ppl/${a||'f0'}.png)`;
 const avEl=(a,cls='')=>{ if(a&&typeof a==='object'){ const bg=AVBG[(JSON.stringify(a).length)%AVBG.length]; return `<span class="av svg ${cls}" style="background:${a.bg||bg}">${renderHead(a)}</span>`; } return `<span class="av ${cls}" style="${avStyle(a)}"></span>`; };
 
 /* ---------- state ---------- */
-const KEY='afterlife.v3';
+const KEY='afterlife.v3.1'; const OLD_KEYS=['afterlife.v3'];
 let D=null;
 function freshDB(){ return {v:1,onboarded:false,authed:false,me:{name:'',av:null},pets:[],cur:0,photos:[],albums:[],moods:{},journal:{},posts:[],likes:{},saved:{},cLikes:{},hidden:{},noti:[],set:{mood:true,day:true,mem:true,comm:true},recent:[],drafts:{},promptDay:null,seedAt:Date.now()}; }
 function load(){ try{ const s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return null; }
@@ -1544,7 +1548,8 @@ function tutorial(force){ if(!force&&D.tutDone) return; if(NAV.tab!=='home'){ NA
   anim(ov,[{opacity:0},{opacity:1}],{duration:360,fill:'none'}); setTimeout(draw,30); }
 
 /* ---------- boot ---------- */
-(async function(){ D=load(); if(!D||D.v!==1){ D=freshDB(); }
+(async function(){ try{ if(OLD_KEYS.some(k=>localStorage.getItem(k))){ OLD_KEYS.forEach(k=>localStorage.removeItem(k)); await new Promise(r=>{ const q=indexedDB.deleteDatabase('afterlife-v3'); q.onsuccess=q.onerror=q.onblocked=()=>r(); }); } }catch(e){}
+  D=load(); if(!D||D.v!==1){ D=freshDB(); }
   if(!D.posts||!D.posts.length){ D.posts=seedPosts(); }
   if(!D.me.av||typeof D.me.av==='string') D.me.av=Object.assign(GP(),LOOKS[3]);
   if(!D.noti.length&&!D._welcomed){ D._welcomed=1; D.noti.push({id:uid(),type:'info',txt:'AFTER LIFE에 오신 걸 환영해요. 오늘의 마음부터 남겨 보세요.',at:Date.now(),read:false,go:{tab:'home'}}); }

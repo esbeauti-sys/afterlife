@@ -1,5 +1,6 @@
 /* ---------- boot ---------- */
-(async function(){ D=load(); if(!D||D.v!==1){ D=freshDB(); }
+(async function(){ try{ if(OLD_KEYS.some(k=>localStorage.getItem(k))){ OLD_KEYS.forEach(k=>localStorage.removeItem(k)); await new Promise(r=>{ const q=indexedDB.deleteDatabase('afterlife-v3'); q.onsuccess=q.onerror=q.onblocked=()=>r(); }); } }catch(e){}
+  D=load(); if(!D||D.v!==1){ D=freshDB(); }
   if(!D.posts||!D.posts.length){ D.posts=seedPosts(); }
   if(!D.me.av||typeof D.me.av==='string') D.me.av=Object.assign(GP(),LOOKS[3]);
   if(!D.noti.length&&!D._welcomed){ D._welcomed=1; D.noti.push({id:uid(),type:'info',txt:'AFTER LIFE에 오신 걸 환영해요. 오늘의 마음부터 남겨 보세요.',at:Date.now(),read:false,go:{tab:'home'}}); }
