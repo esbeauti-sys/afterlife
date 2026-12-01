@@ -1154,7 +1154,7 @@ drawCustom=function(){ if(!D||D.br===undefined) D={br:1,col:'#FED0A8',pat:'none'
   if(CZT==='pat'){ grid(PPAT,it=>(D.pat||'none')===it[0],it=>Object.assign({},D,{pat:it[0]}),it=>{D.pat=it[0];}); if(D.pat&&D.pat!=='none') sw('무늬 색',PPC,'pc'); }
   if(CZT==='acc'){ grid(PACC2,it=>(D.acc2??-1)===it[0],it=>Object.assign({},D,{acc2:it[0]}),it=>{D.acc2=it[0];}); }
 };
-$('dice').onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; D={br:D&&D.br!==undefined&&Math.random()<.5?D.br:r(BREEDS)[2],col:r(PCOL)[0],pat:r(PPAT)[0],pc:r(PPC),acc2:r(PACC2)[0],eye:Math.random()<.5?1:0}; drawCustom(); };
+$('dice').onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; const ty=(BREEDS.find(b=>b[2]===(D&&D.br))||BREEDS[0])[0], same=BREEDS.filter(b=>b[0]===ty); D={br:r(same)[2],col:r(PCOL)[0],pat:r(PPAT)[0],pc:r(PPC),acc2:r(PACC2)[0],eye:Math.random()<.5?1:0}; drawCustom(); };
 { const od=$('charDone').onclick; $('charDone').onclick=()=>{ if(CZ_PET){ CZ_PET.dog=JSON.parse(JSON.stringify(D)); CZ_PET=null; back(); setTimeout(()=>{ drawPets(); drawSt(); },60); toast('모습을 바꿨어요'); return; } od(); }; }
 function openCZ(pet){ CZ_PET=pet; D=pet.dog&&pet.dog.br!==undefined?JSON.parse(JSON.stringify(pet.dog)):regDogFor(pet); CZT='br'; drawCustom(); go('custom'); }
 function regDogFor(p){ return {br:breedFor(p.type,p.breed),col:'#FED0A8',pat:'none',pc:'#E5B6A4',acc2:-1}; }
