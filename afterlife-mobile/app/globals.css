@@ -1254,3 +1254,4 @@ textarea.f-in{height:170px;padding:16px;text-align:left;line-height:1.6;resize:n
 .cm-ovh{display:none}
 .cm-tg>*{visibility:hidden}.cm-tg{width:70px!important;height:110px!important;transform:translate(-50%,-20%)!important}
 .cm-ov{top:calc(var(--sat) + 250px);transform:scale(1.28);transform-origin:50% 30%}
+#addPet{display:none!important}
