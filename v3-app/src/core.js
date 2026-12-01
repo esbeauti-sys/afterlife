@@ -63,13 +63,12 @@ const IC={
   phone:S('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>'),
 };
 const TABI={
-  set:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l1.6 1.9 2.4-.6.6 2.4 2.4.7-.6 2.4 1.8 1.7-1.8 1.7.6 2.4-2.4.7-.6 2.4-2.4-.6L12 21.2l-1.6-1.9-2.4.6-.6-2.4-2.4-.7.6-2.4L3.8 12l1.8-1.7-.6-2.4 2.4-.7.6-2.4 2.4.6z"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>',
-  comm:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5c4.9 0 8.6 3.2 8.6 7.4s-3.7 7.4-8.6 7.4c-1 0-2-.1-2.9-.4L5 20l.9-3.6C4.3 15 3.4 13 3.4 10.9 3.4 6.7 7.1 3.5 12 3.5z"/><circle cx="8.3" cy="11" r="1.2" fill="#fff"/><circle cx="12" cy="11" r="1.2" fill="#fff"/><circle cx="15.7" cy="11" r="1.2" fill="#fff"/></svg>',
+  set:'<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2.6h3.4l.6 2.6 1.6.7 2.3-1.4 2.4 2.4-1.4 2.3.7 1.6 2.6.6v3.4l-2.6.6-.7 1.6 1.4 2.3-2.4 2.4-2.3-1.4-1.6.7-.6 2.6h-3.4l-.6-2.6-1.6-.7-2.3 1.4-2.4-2.4 1.4-2.3-.7-1.6-2.6-.6v-3.4l2.6-.6.7-1.6-1.4-2.3 2.4-2.4 2.3 1.4 1.6-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>',
+  comm:'<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.5c4.9 0 8.6 3.2 8.6 7.4s-3.7 7.4-8.6 7.4c-1 0-2-.1-2.9-.4L5 20l.9-3.6C4.3 15 3.4 13 3.4 10.9 3.4 6.7 7.1 3.5 12 3.5zM8.3 9.7a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm3.7 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm3.7 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.6" rx="4.6" ry="3.9"/><ellipse cx="6.1" cy="10.6" rx="1.9" ry="2.4" transform="rotate(-18 6.1 10.6)"/><ellipse cx="9.6" cy="6.9" rx="1.9" ry="2.5" transform="rotate(-6 9.6 6.9)"/><ellipse cx="14.4" cy="6.9" rx="1.9" ry="2.5" transform="rotate(6 14.4 6.9)"/><ellipse cx="17.9" cy="10.6" rx="1.9" ry="2.4" transform="rotate(18 17.9 10.6)"/></svg>',
   store:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h4.1l2 2.2h7.5A2.2 2.2 0 0 1 21 9.4v8.4a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 17.8z"/></svg>',
-  emo:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 2.4v1.4M3.4 9H2M4.6 4.6l1 1M13.4 4.6l-1 1"/></g><path fill="currentColor" stroke="#FFFEFB" stroke-width="1.3" d="M8.5 19.8a3.6 3.6 0 0 1 .3-7.2 4.7 4.7 0 0 1 8.9 1.2 3 3 0 0 1-.3 6z"/></svg>',
+  emo:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.6" cy="8.6" r="3.3"/><rect x="7.9" y="1.6" width="1.4" height="2.6" rx=".7"/><rect x="1.6" y="7.9" width="2.6" height="1.4" rx=".7"/><rect x="3.2" y="3.6" width="1.4" height="2.6" rx=".7" transform="rotate(-45 3.9 4.9)"/><rect x="12.6" y="3.6" width="1.4" height="2.6" rx=".7" transform="rotate(45 13.3 4.9)"/><path d="M8.6 20.4a3.6 3.6 0 0 1-.2-7.2 4.9 4.9 0 0 1 9.3 1.3 3 3 0 0 1-.2 5.9z"/></svg>',
 };
-
 /* ---------- weather / mood ---------- */
 const W={
   sun:{img:'img/sun.png',label:'평온해요',adj:'평온한',sky:'day'},
@@ -133,7 +132,7 @@ const TABS=[['set','설정'],['comm','커뮤니티'],['home','나의 섬'],['sto
 function tab(k){ NAV.tab=k; replaceAll(k); }
 function buildTabbar(){ const tb=$('#tabbar'); tb.innerHTML='<i class="blob"></i>'+TABS.map(([k,n])=>`<button data-k="${k}" aria-label="${n}">${TABI[k]}<span>${n}</span></button>`).join('');
   tb.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k===NAV.tab&&NAV.stack.length===1){ const bd=$('.body',topS().el); bd&&bd.scrollTo({top:0,behavior:'smooth'}); return; } NAV.tab=k; placeBlob(true); setTimeout(()=>tab(k),180); }; }
-function placeBlob(pop){ const tb=$('#tabbar'), b=$(`button[data-k="${NAV.tab}"]`,tb), bl=$('.blob',tb); if(!b||!bl) return; $$('button',tb).forEach(x=>x.classList.toggle('on',x===b)); bl.style.left=(b.offsetLeft+b.offsetWidth/2)+'px'; if(pop){ bl.classList.remove('pop'); void bl.offsetWidth; bl.classList.add('pop'); } }
+function placeBlob(pop){ const tb=$('#tabbar'), b=$(`button[data-k="${NAV.tab}"]`,tb), bl=$('.blob',tb); if(!b||!bl) return; $$('button',tb).forEach(x=>x.classList.toggle('on',x===b)); const w=Math.min(68,b.offsetWidth-4); bl.style.width=w+'px'; bl.style.left=(b.offsetLeft+(b.offsetWidth-w)/2)+'px'; if(pop){ bl.classList.remove('pop'); void bl.offsetWidth; bl.classList.add('pop'); } }
 function syncTab(){ const t=topS(); const show=t&&t.el.classList.contains('has-tab'); $('#tabbar').classList.toggle('hide',!show); placeBlob(); syncChrome(); }
 const META_TC=()=>document.querySelector('meta[name=theme-color]');
 function syncChrome(){ const t=topS(); if(!t) return; const c=t.el.dataset.chrome||getComputedStyle(t.el).backgroundColor; const m=META_TC(); if(m&&c) m.setAttribute('content',c); }

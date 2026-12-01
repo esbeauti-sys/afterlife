@@ -90,9 +90,9 @@ SCREENS.reg=(p)=>{ const edit=!!p.add; const R={name:'',species:'dog',etc:'',met
 SCREENS.regPhotos=(p)=>{ const P=D.pets.find(x=>x.id===p.pet); let ids=[];
   const {el,body}=scr({title:'',back:false}); const foot=h('<div class="foot"><button class="btn nx">사진 불러오기</button><button class="btn ghost sk">나중에 할게요</button></div>'); el.appendChild(foot);
   const draw=()=>{ body.innerHTML=`<div class="pad"><h2 class="h1" style="margin-top:18px">${esc(P.name)}의 사진을<br>불러올까요?</h2><p class="p" style="margin-top:10px">고른 사진만 섬에 담겨요. 불러온 사진은<br>앨범과 추억 재생에 사용돼요.</p></div>
-    ${ids.length?`<div class="rp-grid">${ids.map(i=>`<span style="background-image:url(${phSrc(i)})"></span>`).join('')}<button class="rp-add">${IC.plus}</button></div><p class="cap" style="text-align:center;margin-top:12px">사진 ${ids.length}장을 골랐어요</p>`
+    ${ids.length?`<div class="rp-grid">${ids.map(i=>`<span style="background-image:url(${phSrc(i)})"><button class="rp-x" data-id="${i}" aria-label="사진 빼기">${IC.close}</button></span>`).join('')}<button class="rp-add" aria-label="사진 더 불러오기">${IC.plus}</button></div><p class="cap" style="text-align:center;margin-top:12px">사진 ${ids.length}장을 골랐어요</p>`
       :`<div class="rp-art"><img src="img/guardian.png" alt=""></div>`}`;
-    $('.nx',foot).textContent=ids.length?'다음':'사진 불러오기'; const a=$('.rp-add',body); if(a) a.onclick=add; };
+    $('.nx',foot).textContent=ids.length?'다음':'사진 불러오기'; const a=$('.rp-add',body); if(a) a.onclick=add; $$('.rp-x',body).forEach(x=>x.onclick=()=>{ const id=x.dataset.id; ids=ids.filter(v=>v!==id); D.photos=D.photos.filter(v=>v.id!==id); delete PH[id]; idbDel(id); save(); draw(); }); };
   const add=async()=>{ const n=await importPhotos(P.id); ids=ids.concat(n); draw(); };
   $('.nx',foot).onclick=()=>{ if(!ids.length){ add(); return; } D.albums.push({id:'al'+uid(),pet:P.id,title:`${P.name}의 첫 앨범`,ids:ids.slice(),cover:ids[0],created:Date.now()}); save(); push('arrive',{pet:P.id,add:p.add}); };
   $('.sk',foot).onclick=()=>push('arrive',{pet:P.id,add:p.add}); draw(); return el; };
