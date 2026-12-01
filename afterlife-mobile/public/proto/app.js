@@ -1236,7 +1236,7 @@ setTimeout(()=>{ try{ buildTabbars(); }catch(e){} },0);
   const _show=showOnly; showOnly=function(id){ sweep(); _show(id); if(red) return; const t=$(id); M.animate(t,{transform:['translateY(10px) scale(.985)','translateY(0) scale(1)']},{type:'spring',stiffness:360,damping:34}).then(()=>{t.style.transform='';}); };
   // 버튼 눌림
   document.addEventListener('pointerdown',e=>{ const b=e.target.closest('button,.btn,label.btn,.tab,.cz-t,.em-b'); if(!b||red) return;
-    M.animate(b,{scale:.96},{duration:.12}); const up=()=>{ M.animate(b,{scale:1},{type:'spring',stiffness:600,damping:18}); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); };
+    b.animate([{scale:1},{scale:.96}],{duration:120,easing:'ease-out',fill:'forwards'}); const up=()=>{ b.animate([{scale:.96},{scale:1.015},{scale:1}],{duration:260,easing:'ease-out',fill:'forwards'}); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); };
     addEventListener('pointerup',up); addEventListener('pointercancel',up); },{passive:true});
   // 목록·카드 등장
   const pop=(sel,root)=>{ const els=[...(root||document).querySelectorAll(sel)]; if(!els.length) return; M.animate(els,{opacity:[0,1],transform:['translateY(14px)','translateY(0)']},{delay:M.stagger(.05),type:'spring',stiffness:300,damping:30}); };
@@ -1482,3 +1482,11 @@ function installApp(){ const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test
     html:`<img src="/img/logo-s.png" alt="" style="width:150px;margin:6px auto 18px;display:block"><div class="info" style="text-align:left"><b>${ios?'iPhone · iPad':and?'Android':'컴퓨터'}에서 설치하는 방법</b><small style="display:block;margin-top:6px;line-height:1.75">${steps.map((t,i)=>`${i+1}. ${t}`).join('<br>')}</small></div>${onSite?'':`<label class="f-lb">설치 주소</label><div class="info" style="font-size:14px;user-select:all;word-break:break-all">${APP_URL}</div>`}`,
     primary:[window.__bip?'홈 화면에 설치하기':(onSite?'설치 방법대로 진행해 주세요':'설치 주소 열기'),async()=>{ if(window.__bip){ const e=window.__bip; e.prompt(); try{ const r=await e.userChoice; if(r.outcome==='accepted'){ window.__bip=null; back(); } }catch(x){} return; } if(!onSite) window.open(APP_URL,'_blank'); },onSite&&!window.__bip],
     second:onSite?null:['주소 복사하기',()=>copyText(APP_URL)], link:['돌아가기',()=>back()]}); }
+
+/* ---- 로그인 없이 시작: 게이트 없이 바로 일반 흐름 ---- */
+enterGuest=function(){ S.guest=false; S.authed=false; S.guardian=null; S.pets=S.pets.filter(p=>!p.demo); setWelcome(); go('gallery'); };
+guestGate=function(){};
+account=function(){ if(S.authed){ return page({title:'계정',html:'<div class="info"><b>로그인되어 있어요</b><small>Google 계정으로 연결된 보호자예요.</small></div><p class="pg-s">로그아웃해도 저장한 추억과 기록은 계정에 남아 있어요.</p>',
+    second:['로그아웃',()=>{ S.authed=false; back(); toast('로그아웃했어요'); }], link:['돌아가기',()=>back()]}); }
+  page({title:'계정',html:'<div class="info"><b>로그인 없이 사용하고 있어요</b><small>기록은 이 기기에만 남아 있어요.</small></div><p class="pg-s">Google 계정으로 로그인하면\n다른 기기에서도 기록을 이어 볼 수 있어요.</p>',
+    primary:['Google로 로그인하기',()=>{ S.authed=true; back(); toast('Google 계정으로 로그인했어요'); }], link:['돌아가기',()=>back()]}); };
