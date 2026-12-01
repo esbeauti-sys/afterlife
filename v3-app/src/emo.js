@@ -13,6 +13,7 @@ SCREENS.emo=()=>{ const n=new Date(); EM=EM||{y:n.getFullYear(),m:n.getMonth()};
     const recent=Object.entries(D.journal).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
     body.innerHTML=`<div class="em-cal card"><div class="em-mn"><button class="ib pv">${IC.chevL}</button><b>${y}년 ${m+1}월</b><button class="ib nx" ${isNow?'disabled':''}>${IC.chevR}</button></div>
         <div class="em-wk">${DOW.map((d,i)=>`<span class="${i===0?'su':''}">${d}</span>`).join('')}</div><div class="em-days">${cal}</div></div>
+      ${isNow?'<div class="ai-card em-ai"></div>':''}
       <div class="sec-t">${m+1}월의 마음<button class="go-m">한 달 돌아보기 ›</button></div>
       <div class="em-sum card">${WK.map(k=>`<div><img src="${W[k].img}" alt=""><span class="bar"><i style="width:${c[k]?Math.max(6,c[k]/tot*100):0}%"></i></span><b>${c[k]}일</b><small>${W[k].label}</small></div>`).join('')}</div>
       ${isNow?`<div class="pad" style="margin-top:16px"><button class="btn wr">${IC.pen}${D.journal[t]?'오늘의 글 이어 쓰기':'오늘의 글 쓰기'}</button></div>`:''}
@@ -22,7 +23,7 @@ SCREENS.emo=()=>{ const n=new Date(); EM=EM||{y:n.getFullYear(),m:n.getMonth()};
     $('.pv',body).onclick=()=>{ EM.m--; if(EM.m<0){ EM.m=11; EM.y--; } draw(); }; $('.nx',body).onclick=()=>{ if(isNow) return; EM.m++; if(EM.m>11){ EM.m=0; EM.y++; } draw(); };
     $('.em-days',body).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.k>t) return toast('아직 오지 않은 날이에요'); dayDetail(b.dataset.k); };
     $('.go-m',body).onclick=()=>push('month',{y,m}); const wr=$('.wr',body); if(wr) wr.onclick=()=>push('journal',{k:t});
-    $$('.jr',body).forEach(r=>r.onclick=()=>dayDetail(r.dataset.k)); };
+    $$('.jr',body).forEach(r=>r.onclick=()=>dayDetail(r.dataset.k)); const ai=$('.em-ai',body); if(ai) renderAI(ai); };
   let sx=0; el.addEventListener('touchstart',e=>{ if(e.target.closest('.em-cal')) sx=e.touches[0].clientX; else sx=0; },{passive:true});
   el.addEventListener('touchend',e=>{ if(!sx) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>60){ $(dx>0?'.em-mn .pv':'.em-mn .nx',el).click(); } },{passive:true});
   draw(); el._refresh=draw; el._shown=draw; return el; };

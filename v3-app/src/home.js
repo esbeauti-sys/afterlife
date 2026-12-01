@@ -26,6 +26,8 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
     else { card.innerHTML=`<div class="tx" style="width:100%"><small>${P?esc(P.name)+'에게 들려주세요':'오늘의 마음'}</small><b>오늘 마음의 날씨는 어떤가요?</b><div class="hm-q">${WK.map(k=>`<button data-w="${k}"><img src="${W[k].img}" alt=""><span>${W[k].label}</span></button>`).join('')}</div></div>`;
       card.onclick=e=>{ const b=e.target.closest('[data-w]'); if(b) moodSheet(TODAY(),b.dataset.w); }; } };
   drawCard(); el._refresh=()=>replaceAll('home',null,false);
+  if(P){ const seen=D.aiSeen===TODAY(); const ab=h(`<button class="hm-ai"><span class="ai-kp"><img src="img/keeper.png" alt=""></span>섬지기의 오늘 추천${seen?'':'<i></i>'}</button>`); el.appendChild(ab);
+    ab.onclick=()=>{ D.aiSeen=TODAY(); save(); const d=$('i',ab); d&&d.remove(); aiSheet(); }; requestAnimationFrame(()=>el.style.setProperty('--cardh',card.offsetHeight+'px')); }
   if(!P){ stageEl.insertAdjacentHTML('beforeend','<div class="empty" style="position:absolute;left:0;right:0;top:420px"><b>섬이 아이를 기다려요</b><p>설정에서 우리 아이를 등록해 주세요.</p></div>'); card.remove(); }
   return el; };
 function say(b,P){ const L=PET_LINES[P.state==='star'?'star':'with']; b.textContent=L[Math.floor(Math.random()*L.length)]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
