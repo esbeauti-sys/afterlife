@@ -82,3 +82,5 @@
 .hk-go svg{width:18px;height:18px}
 #app.tut-on .hm-keeper{opacity:0;pointer-events:none}
 #app:has(.hm-keeper) #toasts{bottom:calc(var(--sab) + 178px)}
+
+.hm-dd{margin-top:16px}
