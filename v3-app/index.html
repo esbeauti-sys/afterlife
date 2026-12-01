@@ -539,14 +539,15 @@ input.in[type=date]:not(:valid)::before,input.in[type=date][value=""]::before{co
 .em-mn svg{width:22px;height:22px}
 .em-wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font:600 12px var(--sans);color:var(--muted);margin:6px 0 4px}
 .em-wk .su{color:#D08B76}
-.em-days{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
-.em-days button{position:relative;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font:600 13.5px var(--sans);color:var(--text)}
-.em-days button img{width:30px;height:30px;object-fit:contain}
-.em-days button.has span{font-size:10px;color:var(--muted);margin-top:-2px}
+.em-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px}
+.em-days button{position:relative;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding-top:8px;border-radius:14px;font:600 13.5px var(--sans);color:var(--text)}
+.em-days button img{width:26px;height:26px;object-fit:contain;order:2}
+.em-days button span{order:1;line-height:1}
+.em-days button.has span{font-size:11px;color:var(--muted)}
 .em-days button.td{background:var(--secondary)}
 .em-days button.td span{color:var(--on-primary);font-weight:800}
 .em-days button.fu{color:#D4C8BE}
-.em-days button i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:2px;background:var(--primary)}
+.em-days button i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:2px;background:var(--primary)}
 .em-days button:active{background:var(--info)}
 .go-m{font:700 13px var(--sans)!important}
 .em-sum{margin:0 16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
