@@ -118,15 +118,13 @@ textarea.in{height:auto;min-height:160px;padding:14px 16px;line-height:1.7;resiz
 /* ---------- tabbar ---------- */
 #tabbar{position:absolute;left:16px;right:16px;bottom:calc(var(--sab) + 10px);height:66px;border-radius:33px;background:rgba(255,253,250,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(74,66,60,.14);display:flex;align-items:center;padding:0 8px;z-index:30;transition:transform .35s var(--ease),opacity .25s}
 #tabbar.hide{transform:translateY(130%);opacity:0;pointer-events:none}
-#tabbar button{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px var(--sans);color:#B9A89C;position:relative;z-index:1;transition:color .25s}
-#tabbar button svg{width:25px;height:25px;transition:transform .45s cubic-bezier(.3,1.5,.5,1),color .25s}
-#tabbar button span{transition:opacity .2s,transform .3s var(--ease)}
-#tabbar button.on{color:var(--on-primary)}
-#tabbar button.on svg{transform:translateY(-15px) scale(1.12)}
-#tabbar button.on span{opacity:0;transform:translateY(6px)}
-#tabbar .blob{position:absolute;top:-16px;left:0;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:var(--primary);box-shadow:0 6px 16px rgba(217,155,130,.45),0 0 0 5px rgba(255,253,250,.94);transition:left .5s cubic-bezier(.34,1.3,.5,1);pointer-events:none}
-#tabbar .blob.pop{animation:blobpop .5s var(--ease)}
-@keyframes blobpop{40%{transform:scale(.86,1.08)}}
+#tabbar button{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px var(--sans);color:#B9A89C;position:relative;z-index:1;transition:color .25s}
+#tabbar button svg{width:24px;height:24px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+#tabbar button.on{color:var(--on-primary);font-weight:700}
+#tabbar button.on svg{transform:scale(1.06)}
+#tabbar .blob{position:absolute;top:6px;left:0;height:54px;width:66px;border-radius:22px;background:var(--primary);transition:left .45s cubic-bezier(.34,1.25,.5,1),width .3s;pointer-events:none}
+#tabbar .blob.pop{animation:blobpop .45s var(--ease)}
+@keyframes blobpop{40%{transform:scale(.9,1.06)}}
 /* ---------- sheet / dialog / toast ---------- */
 .dim-bg{position:absolute;inset:0;background:rgba(40,30,25,.38);z-index:50;opacity:0;transition:opacity .3s}
 .dim-bg.on{opacity:1}
@@ -252,6 +250,9 @@ input.in[type=date]:not(:valid)::before,input.in[type=date][value=""]::before{co
 .rp-art{display:flex;justify-content:center;padding:30px 0}
 .rp-art img{width:190px;mix-blend-mode:multiply;animation:bob 5s ease-in-out infinite}
 .rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:24px 20px 0}
+.rp-grid span{position:relative}
+.rp-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(40,30,25,.62);color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.rp-x svg{width:13px;height:13px;stroke-width:2.6}
 .rp-grid span,.rp-add{aspect-ratio:1;border-radius:12px;background:#EEE5DC 50%/cover}
 .rp-add{display:grid;place-items:center;color:var(--muted);border:1.5px dashed var(--line-2);background:transparent}
 .rp-add svg{width:26px;height:26px}
@@ -837,13 +838,12 @@ const IC={
   phone:S('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>'),
 };
 const TABI={
-  set:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l1.6 1.9 2.4-.6.6 2.4 2.4.7-.6 2.4 1.8 1.7-1.8 1.7.6 2.4-2.4.7-.6 2.4-2.4-.6L12 21.2l-1.6-1.9-2.4.6-.6-2.4-2.4-.7.6-2.4L3.8 12l1.8-1.7-.6-2.4 2.4-.7.6-2.4 2.4.6z"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>',
-  comm:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5c4.9 0 8.6 3.2 8.6 7.4s-3.7 7.4-8.6 7.4c-1 0-2-.1-2.9-.4L5 20l.9-3.6C4.3 15 3.4 13 3.4 10.9 3.4 6.7 7.1 3.5 12 3.5z"/><circle cx="8.3" cy="11" r="1.2" fill="#fff"/><circle cx="12" cy="11" r="1.2" fill="#fff"/><circle cx="15.7" cy="11" r="1.2" fill="#fff"/></svg>',
+  set:'<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2.6h3.4l.6 2.6 1.6.7 2.3-1.4 2.4 2.4-1.4 2.3.7 1.6 2.6.6v3.4l-2.6.6-.7 1.6 1.4 2.3-2.4 2.4-2.3-1.4-1.6.7-.6 2.6h-3.4l-.6-2.6-1.6-.7-2.3 1.4-2.4-2.4 1.4-2.3-.7-1.6-2.6-.6v-3.4l2.6-.6.7-1.6-1.4-2.3 2.4-2.4 2.3 1.4 1.6-.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>',
+  comm:'<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 3.5c4.9 0 8.6 3.2 8.6 7.4s-3.7 7.4-8.6 7.4c-1 0-2-.1-2.9-.4L5 20l.9-3.6C4.3 15 3.4 13 3.4 10.9 3.4 6.7 7.1 3.5 12 3.5zM8.3 9.7a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm3.7 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm3.7 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.6" rx="4.6" ry="3.9"/><ellipse cx="6.1" cy="10.6" rx="1.9" ry="2.4" transform="rotate(-18 6.1 10.6)"/><ellipse cx="9.6" cy="6.9" rx="1.9" ry="2.5" transform="rotate(-6 9.6 6.9)"/><ellipse cx="14.4" cy="6.9" rx="1.9" ry="2.5" transform="rotate(6 14.4 6.9)"/><ellipse cx="17.9" cy="10.6" rx="1.9" ry="2.4" transform="rotate(18 17.9 10.6)"/></svg>',
   store:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 7.2A2.2 2.2 0 0 1 5.2 5h4.1l2 2.2h7.5A2.2 2.2 0 0 1 21 9.4v8.4a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 17.8z"/></svg>',
-  emo:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 2.4v1.4M3.4 9H2M4.6 4.6l1 1M13.4 4.6l-1 1"/></g><path fill="currentColor" stroke="#FFFEFB" stroke-width="1.3" d="M8.5 19.8a3.6 3.6 0 0 1 .3-7.2 4.7 4.7 0 0 1 8.9 1.2 3 3 0 0 1-.3 6z"/></svg>',
+  emo:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.6" cy="8.6" r="3.3"/><rect x="7.9" y="1.6" width="1.4" height="2.6" rx=".7"/><rect x="1.6" y="7.9" width="2.6" height="1.4" rx=".7"/><rect x="3.2" y="3.6" width="1.4" height="2.6" rx=".7" transform="rotate(-45 3.9 4.9)"/><rect x="12.6" y="3.6" width="1.4" height="2.6" rx=".7" transform="rotate(45 13.3 4.9)"/><path d="M8.6 20.4a3.6 3.6 0 0 1-.2-7.2 4.9 4.9 0 0 1 9.3 1.3 3 3 0 0 1-.2 5.9z"/></svg>',
 };
-
 /* ---------- weather / mood ---------- */
 const W={
   sun:{img:'img/sun.png',label:'평온해요',adj:'평온한',sky:'day'},
@@ -907,7 +907,7 @@ const TABS=[['set','설정'],['comm','커뮤니티'],['home','나의 섬'],['sto
 function tab(k){ NAV.tab=k; replaceAll(k); }
 function buildTabbar(){ const tb=$('#tabbar'); tb.innerHTML='<i class="blob"></i>'+TABS.map(([k,n])=>`<button data-k="${k}" aria-label="${n}">${TABI[k]}<span>${n}</span></button>`).join('');
   tb.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(k===NAV.tab&&NAV.stack.length===1){ const bd=$('.body',topS().el); bd&&bd.scrollTo({top:0,behavior:'smooth'}); return; } NAV.tab=k; placeBlob(true); setTimeout(()=>tab(k),180); }; }
-function placeBlob(pop){ const tb=$('#tabbar'), b=$(`button[data-k="${NAV.tab}"]`,tb), bl=$('.blob',tb); if(!b||!bl) return; $$('button',tb).forEach(x=>x.classList.toggle('on',x===b)); bl.style.left=(b.offsetLeft+b.offsetWidth/2)+'px'; if(pop){ bl.classList.remove('pop'); void bl.offsetWidth; bl.classList.add('pop'); } }
+function placeBlob(pop){ const tb=$('#tabbar'), b=$(`button[data-k="${NAV.tab}"]`,tb), bl=$('.blob',tb); if(!b||!bl) return; $$('button',tb).forEach(x=>x.classList.toggle('on',x===b)); const w=Math.min(68,b.offsetWidth-4); bl.style.width=w+'px'; bl.style.left=(b.offsetLeft+(b.offsetWidth-w)/2)+'px'; if(pop){ bl.classList.remove('pop'); void bl.offsetWidth; bl.classList.add('pop'); } }
 function syncTab(){ const t=topS(); const show=t&&t.el.classList.contains('has-tab'); $('#tabbar').classList.toggle('hide',!show); placeBlob(); syncChrome(); }
 const META_TC=()=>document.querySelector('meta[name=theme-color]');
 function syncChrome(){ const t=topS(); if(!t) return; const c=t.el.dataset.chrome||getComputedStyle(t.el).backgroundColor; const m=META_TC(); if(m&&c) m.setAttribute('content',c); }
@@ -1085,9 +1085,9 @@ SCREENS.reg=(p)=>{ const edit=!!p.add; const R={name:'',species:'dog',etc:'',met
 SCREENS.regPhotos=(p)=>{ const P=D.pets.find(x=>x.id===p.pet); let ids=[];
   const {el,body}=scr({title:'',back:false}); const foot=h('<div class="foot"><button class="btn nx">사진 불러오기</button><button class="btn ghost sk">나중에 할게요</button></div>'); el.appendChild(foot);
   const draw=()=>{ body.innerHTML=`<div class="pad"><h2 class="h1" style="margin-top:18px">${esc(P.name)}의 사진을<br>불러올까요?</h2><p class="p" style="margin-top:10px">고른 사진만 섬에 담겨요. 불러온 사진은<br>앨범과 추억 재생에 사용돼요.</p></div>
-    ${ids.length?`<div class="rp-grid">${ids.map(i=>`<span style="background-image:url(${phSrc(i)})"></span>`).join('')}<button class="rp-add">${IC.plus}</button></div><p class="cap" style="text-align:center;margin-top:12px">사진 ${ids.length}장을 골랐어요</p>`
+    ${ids.length?`<div class="rp-grid">${ids.map(i=>`<span style="background-image:url(${phSrc(i)})"><button class="rp-x" data-id="${i}" aria-label="사진 빼기">${IC.close}</button></span>`).join('')}<button class="rp-add" aria-label="사진 더 불러오기">${IC.plus}</button></div><p class="cap" style="text-align:center;margin-top:12px">사진 ${ids.length}장을 골랐어요</p>`
       :`<div class="rp-art"><img src="img/guardian.png" alt=""></div>`}`;
-    $('.nx',foot).textContent=ids.length?'다음':'사진 불러오기'; const a=$('.rp-add',body); if(a) a.onclick=add; };
+    $('.nx',foot).textContent=ids.length?'다음':'사진 불러오기'; const a=$('.rp-add',body); if(a) a.onclick=add; $$('.rp-x',body).forEach(x=>x.onclick=()=>{ const id=x.dataset.id; ids=ids.filter(v=>v!==id); D.photos=D.photos.filter(v=>v.id!==id); delete PH[id]; idbDel(id); save(); draw(); }); };
   const add=async()=>{ const n=await importPhotos(P.id); ids=ids.concat(n); draw(); };
   $('.nx',foot).onclick=()=>{ if(!ids.length){ add(); return; } D.albums.push({id:'al'+uid(),pet:P.id,title:`${P.name}의 첫 앨범`,ids:ids.slice(),cover:ids[0],created:Date.now()}); save(); push('arrive',{pet:P.id,add:p.add}); };
   $('.sk',foot).onclick=()=>push('arrive',{pet:P.id,add:p.add}); draw(); return el; };
