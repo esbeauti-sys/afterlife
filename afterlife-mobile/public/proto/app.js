@@ -1328,9 +1328,9 @@ function islSay(){ const p=S.pets[0], el=$('islSay'); if(!el) return; if(!p){ el
 
 /* ---------- S1 설정 ---------- */
 { const ods=drawSt; drawSt=function(){ if(SM!=='home') return ods(); $('settings').classList.remove('editing'); document.getElementById('stCnt')?.remove(); const b=$('stBody');
-    b.innerHTML='<h1 class="pg-t">설정</h1>'+[['me','내 프로필','이름과 나의 캐릭터'],['pets','아이 관리','아이 정보 · 캐릭터 · 공동 보호자'],['inv','공동 보호자 초대받기','초대 코드로 함께 기억하기'],['ph','사진 접근 권한','사진 선택 범위 관리'],['noti','알림 설정','마음 기록과 기념일 알림'],['acc','계정','로그인 계정 · 로그아웃']]
+    b.innerHTML='<h1 class="pg-t">설정</h1>'+[['me','내 프로필','이름과 나의 캐릭터'],['pets','아이 관리','아이 정보 · 캐릭터 · 공동 보호자'],['inv','공동 보호자 초대받기','초대 코드로 함께 기억하기'],['ph','사진 접근 권한','사진 선택 범위 관리'],['noti','알림 설정','마음 기록과 기념일 알림'],['app','앱으로 설치하기','홈 화면에 AFTER LIFE 추가하기'],['acc','계정','로그인 계정 · 로그아웃']]
       .map(([k,t,d])=>`<button class="menu-row" data-k="${k}"><span><b>${t}</b><small>${d}</small></span><i class="chev">›</i></button>`).join('')+'<div style="height:120px"></div>';
-    b.querySelectorAll('.menu-row').forEach(r=>r.onclick=()=>({me:myProfile,pets:()=>{ SM='list'; drawSt(); },inv:inviteIn,ph:photoAccess,noti:notiSet,acc:account})[r.dataset.k]()); b.scrollTop=0; }; }
+    b.querySelectorAll('.menu-row').forEach(r=>r.onclick=()=>({me:myProfile,pets:()=>{ SM='list'; drawSt(); },inv:inviteIn,ph:photoAccess,noti:notiSet,app:installApp,acc:account})[r.dataset.k]()); b.scrollTop=0; }; }
 function myProfile(){ page({title:'내 프로필',html:`<label class="f-lb" for="hpNick">닉네임</label><input class="f-in" id="hpNick" maxlength="20" value="${esc(S.me.name||'')}" placeholder="예: 연탄이 보호자"><div class="f-err" id="hpErr"></div><button class="btn sec" id="hpChar" style="margin-top:4px">캐릭터 꾸미기</button>`,
   body:x=>{ x.querySelector('#hpChar').onclick=()=>{ openProfile(); go('profile'); }; },
   primary:['프로필 저장',()=>{ const v=$('hpNick').value.trim(); if(!v){ $('hpNick').classList.add('err'); $('hpErr').textContent='닉네임을 입력해 주세요.'; return; } S.me.name=v; toast('프로필을 저장했어요'); back(); }]}); }
@@ -1467,3 +1467,18 @@ function choosePet(done){ const L=realPets(); if(L.length===1){ done(L[0]); retu
 { const ob=back; back=function(){ if(NAV.length<2){ const cur=NAV[0]; if(cur==='island'||cur==='splash') return; if(cur==='login'){ showOnly('splash'); NAV=['splash']; return; }
     if(realPets().length){ tabGo('isle'); } else { document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on','left')); $('login').classList.add('on'); $('splash').classList.add('on'); NAV=['splash','login']; } return; } ob(); }; }
 { const oi=toIsland; toIsland=function(a,b){ S.addMode=false; return oi(a,b); }; }
+
+/* ---- 앱으로 설치하기 (PWA) ---- */
+const APP_URL='https://afterlife-liard.vercel.app/';
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.__bip=e; });
+window.addEventListener('appinstalled',()=>{ window.__bip=null; toast('홈 화면에 AFTER LIFE를 설치했어요'); });
+function installApp(){ const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), and=/Android/.test(ua);
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone; const onSite=location.origin+'/'===APP_URL;
+  if(standalone){ page({title:'앱으로 보고 있어요',sub:'AFTER LIFE가 이미 홈 화면에 설치되어 있어요.\n홈 화면의 아이콘으로 언제든 다시 들어올 수 있어요.',primary:['설정으로 돌아가기',()=>back()]}); return; }
+  const steps=ios?['Safari로 이 주소를 열어 주세요.','아래쪽의 공유 버튼(네모에 위쪽 화살표)을 눌러 주세요.','"홈 화면에 추가"를 누르고 "추가"를 눌러 주세요.']
+    :and?['Chrome으로 이 주소를 열어 주세요.','오른쪽 위 ⋮ 메뉴를 눌러 주세요.','"앱 설치" 또는 "홈 화면에 추가"를 눌러 주세요.']
+    :['Chrome이나 Edge로 이 주소를 열어 주세요.','주소창 오른쪽의 설치 아이콘을 눌러 주세요.','"설치"를 누르면 앱처럼 따로 열려요.'];
+  const pg=page({title:'앱으로 설치하기',sub:'홈 화면에 AFTER LIFE를 추가하면\n앱처럼 바로 열어 볼 수 있어요.',
+    html:`<img src="/img/logo-s.png" alt="" style="width:150px;margin:6px auto 18px;display:block"><div class="info" style="text-align:left"><b>${ios?'iPhone · iPad':and?'Android':'컴퓨터'}에서 설치하는 방법</b><small style="display:block;margin-top:6px;line-height:1.75">${steps.map((t,i)=>`${i+1}. ${t}`).join('<br>')}</small></div>${onSite?'':`<label class="f-lb">설치 주소</label><div class="info" style="font-size:14px;user-select:all;word-break:break-all">${APP_URL}</div>`}`,
+    primary:[window.__bip?'홈 화면에 설치하기':(onSite?'설치 방법대로 진행해 주세요':'설치 주소 열기'),async()=>{ if(window.__bip){ const e=window.__bip; e.prompt(); try{ const r=await e.userChoice; if(r.outcome==='accepted'){ window.__bip=null; back(); } }catch(x){} return; } if(!onSite) window.open(APP_URL,'_blank'); },onSite&&!window.__bip],
+    second:onSite?null:['주소 복사하기',()=>copyText(APP_URL)], link:['돌아가기',()=>back()]}); }
