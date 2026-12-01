@@ -993,6 +993,7 @@ const defLook=sp=>JSON.parse(JSON.stringify((SPECIES.find(s=>s[0]===sp)||SPECIES
 
 /* ---------- character editor ---------- */
 function charEditor(look,species,onChange){
+  if(!species||!BREEDS.some(b=>b[0]===species)) species=(BREEDS.find(b=>b[2]===(look.br|0))||BREEDS[0])[0];
   const L=look; let T='br';
   const el=h(`<div class="ce"><div class="ce-stage"><div class="ce-pv"></div><button class="ce-dice" aria-label="랜덤으로 꾸미기">${IC.dice}<span>랜덤</span></button></div><div class="ce-tabs"></div><div class="ce-panel"></div></div>`);
   const tabs=()=>L.br>=17?[['br','동물'],['col',(EML[L.br]||['몸 색'])[0]]].concat(EML[L.br]&&EML[L.br][1]?[['pc2',EML[L.br][1]]]:[]).concat([['eye','눈']]):[['br','종류'],['col','털색'],['pat','무늬'],['eye','눈'],['acc2','소품']];
