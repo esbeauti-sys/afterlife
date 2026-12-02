@@ -1009,20 +1009,20 @@ const KEY='afterlife.v3.1'; const OLD_KEYS=['afterlife.v3'];
 let D=null;
 function freshDB(){ return {v:1,onboarded:false,authed:false,me:{name:'',av:null},pets:[],cur:0,photos:[],albums:[],moods:{},journal:{},posts:[],likes:{},saved:{},cLikes:{},hidden:{},noti:[],set:{mood:true,day:true,mem:true,comm:true},recent:[],drafts:{},promptDay:null,seedAt:Date.now()}; }
 function load(){ try{ const s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return null; }
-let _saveT=0; function save(){ clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },120); }
+let _saveT=0; function save(){ if(typeof cloudDirty==='function') cloudDirty(); clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },120); }
 const pet=()=>D.pets[D.cur]||D.pets[0]||null;
 
 /* ---------- photo storage (IndexedDB) ---------- */
 const PH={}; let IDB=null;
 function idb(){ return new Promise(res=>{ try{ const r=indexedDB.open('afterlife-v3',1); r.onupgradeneeded=()=>r.result.createObjectStore('ph'); r.onsuccess=()=>{ IDB=r.result; res(IDB); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); }
 function idbPut(k,v){ try{ if(!IDB) return; IDB.transaction('ph','readwrite').objectStore('ph').put(v,k); }catch(e){} }
-function idbDel(k){ try{ if(!IDB) return; IDB.transaction('ph','readwrite').objectStore('ph').delete(k); }catch(e){} }
+function idbDel(k){ if(typeof cloudDelPhoto==='function') cloudDelPhoto(k); try{ if(!IDB) return; IDB.transaction('ph','readwrite').objectStore('ph').delete(k); }catch(e){} }
 function idbAll(){ return new Promise(res=>{ try{ if(!IDB) return res(); const st=IDB.transaction('ph').objectStore('ph'); const rq=st.openCursor(); rq.onsuccess=()=>{ const c=rq.result; if(c){ PH[c.key]=c.value; c.continue(); } else res(); }; rq.onerror=()=>res(); }catch(e){ res(); } }); }
 function shrink(file,max=1080){ return new Promise(res=>{ const u=URL.createObjectURL(file); const im=new Image(); im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',.84)); }; im.onerror=()=>{ URL.revokeObjectURL(u); res(null); }; im.src=u; }); }
 function pickFiles(multi=true){ return new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.multiple=multi; i.style.display='none'; document.body.appendChild(i); i.onchange=()=>{ res([...i.files]); i.remove(); }; i.addEventListener('cancel',()=>{ res([]); i.remove(); }); i.click(); }); }
 async function importPhotos(petId,multi=true){ const fs=await pickFiles(multi); if(!fs.length) return []; const t=toast(`사진 ${fs.length}장을 불러오는 중이에요…`,0); const ids=[];
   for(const f of fs){ const d=await shrink(f); if(!d) continue; const id='p'+uid(); PH[id]=d; idbPut(id,d); D.photos.push({id,pet:petId,at:new Date(f.lastModified||Date.now()).toISOString(),added:Date.now(),cap:''}); ids.push(id); }
-  t.close(); save(); if(ids.length) toast(`사진 ${ids.length}장을 불러왔어요`); return ids; }
+  t.close(); save(); if(ids.length) toast(`사진 ${ids.length}장을 불러왔어요`); if(ids.length&&typeof photoSweep==='function') setTimeout(photoSweep,800); return ids; }
 const phSrc=id=>PH[id]||'';
 
 /* ---------- frame fit ---------- */
@@ -1189,7 +1189,11 @@ function charEditor(look,species,onChange){
 
 /* ---------- splash ---------- */
 SCREENS.splash=()=>{ const el=h(`<section class="splash" data-chrome="#F6E5DE"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
-  let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); } else replaceAll('intro'); };
+  let gone=false; const next=async()=>{ if(gone) return; gone=true; await withTO(CL.ready||Promise.resolve(),4500);
+    const lf=D._loginFlow; if(lf){ delete D._loginFlow; save(); }
+    if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); if(CL.conflict) setTimeout(resolveConflict,700); else if(lf&&cloudOn()) setTimeout(()=>toast('구글 계정으로 로그인했어요'),600); }
+    else if(lf&&cloudOn()){ replaceAll('login'); setTimeout(()=>push('reg',{}),60); }
+    else replaceAll('intro'); };
   el.onclick=next; setTimeout(next,2900); return el; };
 
 /* ---------- intro pager ---------- */
@@ -1208,7 +1212,7 @@ SCREENS.intro=()=>{ const S3=[
 SCREENS.login=()=>{ const el=h(`<section class="login"><img class="lg-logo fu" src="img/logo.png" alt="AFTER LIFE"><p class="lg-tag fu" style="animation-delay:.1s">함께한 시간은 사라지지 않고<br>이 섬에 머물러요.</p><div class="lg-art fu" style="animation-delay:.2s"></div>
     <div class="lg-foot"><button class="btn white g">${'<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>'}Google로 시작하기</button>
     <button class="btn ghost nl">로그인 없이 시작하기</button><p class="lg-terms">시작하면 서비스 이용약관과 개인정보 처리방침에 동의하게 돼요.</p></div></section>`);
-  $('.g',el).onclick=async()=>{ const b=$('.g',el); b.disabled=true; b.lastChild.textContent=' 연결하는 중…'; await wait(700); D.authed=true; save(); push('reg'); b.disabled=false; b.lastChild.textContent='Google로 시작하기'; };
+  $('.g',el).onclick=async()=>{ const b=$('.g',el); if(CL.on){ if(CL.user){ D.authed=true; save(); push('reg'); return; } b.disabled=true; b.lastChild.textContent=' 연결하는 중…'; if(!await cloudLogin()){ b.disabled=false; b.lastChild.textContent='Google로 시작하기'; } return; } b.disabled=true; b.lastChild.textContent=' 연결하는 중…'; await wait(700); D.authed=true; save(); push('reg'); b.disabled=false; b.lastChild.textContent='Google로 시작하기'; };
   $('.nl',el).onclick=()=>{ D.authed=false; save(); push('reg'); }; return el; };
 
 /* ---------- registration (4 steps) ---------- */
@@ -1241,7 +1245,7 @@ SCREENS.reg=(p)=>{ const edit=!!p.add; const R={name:'',species:'dog',etc:'',met
     if(old){ if(dir===0) old.remove(); else { anim(old,[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-40*dir}px)`}],{duration:220}).then(()=>old.remove()); anim(box,[{opacity:0,transform:`translateX(${40*dir}px)`},{opacity:1,transform:'none'}],{duration:340,delay:120}); } }
     sync(); if(step===1&&dir!==0) setTimeout(()=>{ const n=$('.nm',box); n&&!R.name&&n.focus(); },420); };
   nx.onclick=()=>{ if(!valid()) return; if(step<4){ step++; draw(1); return; }
-    const P={id:'pet'+uid(),name:R.name.trim(),species:R.species,etc:R.etc.trim(),look:Object.assign({},R.look,{halo:R.state==='star'?1:0}),met:R.metUnknown?null:R.met,state:R.state,starDate:R.state==='star'?(R.starDate||null):null,code:'AL-'+Math.random().toString(36).slice(2,6).toUpperCase(),created:Date.now()};
+    const P={id:'pet'+uid(),name:R.name.trim(),species:R.species,etc:R.etc.trim(),look:Object.assign({},R.look,{halo:R.state==='star'?1:0}),met:R.metUnknown?null:R.met,state:R.state,starDate:R.state==='star'?(R.starDate||null):null,code:newCode(),_c:'AL-'+Math.random().toString(36).slice(2,6).toUpperCase(),created:Date.now()};
     D.pets.push(P); D.cur=D.pets.length-1; save(); push('regPhotos',{pet:P.id,add:edit}); };
   draw(0); return el; };
 
@@ -1408,29 +1412,29 @@ function lettersList(P){ const L=(D.letters||[]).filter(l=>l.pet===P.id).slice()
    커뮤니티 — 함께 기억하는 섬
    ========================================================= */
 const ME=()=>({id:'me',nick:D.me.name||'보호자',av:D.me.av,pet:pet()?{name:pet().name,look:pet().look}:null});
-const author=uidv=>uidv==='me'?ME():UD(uidv)||{nick:'알 수 없음',av:'f0'};
+const author=uidv=>uidv==='me'?ME():UD(uidv)||RUSER(uidv)||{nick:'알 수 없음',av:'f0'};
 const likeN=p=>p.likes+(D.likes[p.id]?1:0);
 const cmtN=p=>p.cm.length;
 const visiblePosts=()=>D.posts.filter(p=>!D.hidden[p.id]);
 function mediaHTML(p,full){ if(!p.media.length) return ''; const n=p.media.length;
-  return `<div class="pm n${Math.min(n,4)} ${full?'full':''}">${p.media.slice(0,4).map((m,i)=>{ if(m.t==='ph') return `<span class="pm-i" data-i="${i}" style="background-image:url(${phSrc(m.id)})"></span>`;
+  return `<div class="pm n${Math.min(n,4)} ${full?'full':''}">${p.media.slice(0,4).map((m,i)=>{ if(m.t==='img') return `<span class="pm-i" data-i="${i}" style="background-image:url('${esc(m.url)}')"></span>`; if(m.t==='ph') return `<span class="pm-i" data-i="${i}" style="background-image:url(${phSrc(m.id)})"></span>`;
     const a=author(m.u||p.u); const look=m.look||(a.pet&&a.pet.look); return `<span class="pm-i pet" data-i="${i}" style="background:${CARD_BG[(m.bg||0)%CARD_BG.length]}"><span class="pm-pv">${petL(look)}</span><small>${esc(m.name||(a.pet&&a.pet.name)||'')}</small></span>`; }).join('')}</div>`; }
 function postCard(p,{compact,hl}={}){ const a=author(p.u); const B=BD(p.b); let tx=esc(p.text); if(hl){ const re=new RegExp('('+hl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'); tx=tx.replace(re,'<mark>$1</mark>'); }
   return `<article class="pc" data-id="${p.id}"><header>${avEl(a.av)}<div class="pc-a"><b>${esc(a.nick)}${p.u==='me'?'<span class="me">나</span>':''}</b><small><i style="background:${B.c}"></i>${esc(B.short)} · ${ago(p.at)}</small></div><button class="ib pc-more" aria-label="더보기">${IC.more}</button></header>
     <div class="pc-tx ${compact?'c3':''}">${tx}</div>${compact?'':mediaHTML(p)}
     <footer><button class="pa like ${D.likes[p.id]?'on':''}" aria-label="꽃 남기기">${D.likes[p.id]?IC.flowerF:IC.flower}<span>${likeN(p)}</span></button><button class="pa cm" aria-label="댓글">${IC.chat}<span>${cmtN(p)}</span></button><span class="sp"></span><button class="pa sv ${D.saved[p.id]?'on':''}" aria-label="저장">${D.saved[p.id]?IC.markF:IC.mark}</button><button class="pa sh" aria-label="공유">${IC.share}</button></footer></article>`; }
-function toggleLike(p,btn){ D.likes[p.id]=!D.likes[p.id]; if(!D.likes[p.id]) delete D.likes[p.id]; save();
+function toggleLike(p,btn){ if(needLogin('꽃을 남기려면')) return; D.likes[p.id]=!D.likes[p.id]; if(!D.likes[p.id]) delete D.likes[p.id]; save(); CLX.like(p);
   if(btn){ btn.classList.toggle('on',!!D.likes[p.id]); btn.innerHTML=(D.likes[p.id]?IC.flowerF:IC.flower)+`<span>${likeN(p)}</span>`; if(D.likes[p.id]){ anim($('svg',btn),[{transform:'scale(.6) rotate(-20deg)'},{transform:'scale(1.35) rotate(10deg)'},{transform:'scale(1)'}],{duration:480,fill:'none'}); for(let i=0;i<5;i++){ const s=h('<i class="petal"></i>'); s.style.setProperty('--a',(i*72)+'deg'); btn.appendChild(s); setTimeout(()=>s.remove(),700); } } } }
 function toggleSave(p,btn){ D.saved[p.id]=!D.saved[p.id]; if(!D.saved[p.id]) delete D.saved[p.id]; save(); if(btn){ btn.classList.toggle('on',!!D.saved[p.id]); btn.innerHTML=D.saved[p.id]?IC.markF:IC.mark; anim(btn,[{transform:'scale(.7)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:320,fill:'none'}); } toast(D.saved[p.id]?'저장한 글에 담았어요':'저장을 취소했어요'); }
 function sharePost(p){ shareText({title:'AFTER LIFE · 함께 기억하는 섬',text:p.text.slice(0,60)+'…',url:location.href.split('#')[0]+'#post-'+p.id}); }
 function postMenu(p,after){ const mine=p.u==='me';
-  menu(mine?[['edit','글 수정하기',()=>push('write',{edit:p.id})],['share','공유하기',()=>sharePost(p)],['trash','글 삭제하기',async()=>{ if(await dialog({title:'이 글을 삭제할까요?',msg:'삭제한 글과 댓글은 되돌릴 수 없어요.',ok:'삭제',danger:true})){ D.posts=D.posts.filter(x=>x.id!==p.id); save(); toast('글을 삭제했어요'); after&&after('del'); } },true]]
+  menu(mine?[['edit','글 수정하기',()=>push('write',{edit:p.id})],['share','공유하기',()=>sharePost(p)],['trash','글 삭제하기',async()=>{ if(await dialog({title:'이 글을 삭제할까요?',msg:'삭제한 글과 댓글은 되돌릴 수 없어요.',ok:'삭제',danger:true})){ D.posts=D.posts.filter(x=>x.id!==p.id); save(); CLX.delPost(p); toast('글을 삭제했어요'); after&&after('del'); } },true]]
     :[['mark',D.saved[p.id]?'저장 취소하기':'저장하기',()=>toggleSave(p)],['share','공유하기',()=>sharePost(p)],['eyeOff','이 글 숨기기',()=>{ D.hidden[p.id]=1; save(); toast('이 글을 숨겼어요'); after&&after('hide'); }],['flag','신고하기',()=>report(p,after),true]]); }
 function report(p,after){ const R=['욕설이나 비하하는 내용이에요','광고나 홍보 글이에요','아이를 학대하는 내용이에요','개인정보가 담겨 있어요','기타']; let pick=null;
   const b=h(`<div class="pad rp">${R.map((r,i)=>`<button data-i="${i}"><i></i>${r}</button>`).join('')}</div>`); const ok=h('<button class="btn" disabled>신고하기</button>');
   const s=sheet({title:'신고하는 이유를 알려 주세요',sub:'신고 내용은 작성자에게 알려지지 않아요',body:b,foot:ok});
   b.onclick=e=>{ const x=e.target.closest('button'); if(!x) return; pick=+x.dataset.i; $$('button',b).forEach(y=>y.classList.toggle('on',y===x)); ok.disabled=false; };
-  ok.onclick=()=>{ s.close(); D.hidden[p.id]=1; save(); toast('신고가 접수됐어요. 검토 후 조치할게요'); after&&after('hide'); }; }
+  ok.onclick=()=>{ s.close(); D.hidden[p.id]=1; save(); CLX.report(p,R[pick]); toast('신고가 접수됐어요. 검토 후 조치할게요'); after&&after('hide'); }; }
 function wireCards(root,rerender){ root.onclick=e=>{ const c=e.target.closest('.pc'); if(!c) return; const p=D.posts.find(x=>x.id===c.dataset.id); if(!p) return;
     if(e.target.closest('.like')) return toggleLike(p,e.target.closest('.like'));
     if(e.target.closest('.sv')) return toggleSave(p,e.target.closest('.sv'));
@@ -1443,7 +1447,7 @@ function wireCards(root,rerender){ root.onclick=e=>{ const c=e.target.closest('.
 let CF={b:'all',sort:'new'};
 SCREENS.comm=()=>{ const {el,body}=scr({title:'커뮤니티',back:false,large:true,tab:true,actions:`<button class="ib sr" aria-label="검색">${IC.search}</button>${bellBtn()}`}); wireBell(el); $('.sr',el).onclick=()=>push('csearch');
   const total=BOARDS.reduce((a,b)=>a+D.posts.filter(p=>p.b===b.id).length,0);
-  body.innerHTML=`<div class="cm-hero"><div class="cm-sky"></div><img src="img/isl3.png" alt="함께 기억하는 섬"><div class="cm-ht"><b>함께 기억하는 섬</b><small>오늘도 ${(1135+D.posts.length).toLocaleString()}명의 보호자가 함께 기억하고 있어요</small></div></div>
+  body.innerHTML=`<div class="cm-hero"><div class="cm-sky"></div><img src="img/isl3.png" alt="함께 기억하는 섬"><div class="cm-ht"><b>함께 기억하는 섬</b><small>${CL.on?'같은 마음의 보호자들이 함께 기억하고 있어요':`오늘도 ${(1135+D.posts.length).toLocaleString()}명의 보호자가 함께 기억하고 있어요`}</small></div></div>
     <div class="cm-sticky"><div class="chips">${[['all','전체']].concat(BOARDS.map(b=>[b.id,b.short])).map(([k,n])=>`<button class="chip ${CF.b===k?'on':''}" data-b="${k}">${esc(n)}</button>`).join('')}</div></div>
     <div class="cm-bar"><span class="cm-n"></span><button class="cm-sort">${IC.sort}<span></span></button></div><div class="cm-feed"></div><div class="cm-end"></div>`;
   const feed=$('.cm-feed',body);
@@ -1459,7 +1463,7 @@ SCREENS.comm=()=>{ const {el,body}=scr({title:'커뮤니티',back:false,large:tr
   wireCards(feed,draw);
   const fab=h(`<button class="fab">${IC.pen}<span>글쓰기</span></button>`); el.appendChild(fab); fab.onclick=()=>push('write',{b:CF.b!=='all'?CF.b:null});
   let ly=0; body.addEventListener('scroll',()=>{ const y=body.scrollTop; fab.classList.toggle('mini',y>ly&&y>120); ly=y; el.classList.toggle('scrolled',y>150); },{passive:true});
-  draw(); el._refresh=draw; el._shown=draw; return el; };
+  draw(); const sync=()=>{ if(CL.on) feedFetch().then(ok=>{ if(ok&&el.isConnected) draw(); }); }; sync(); el._refresh=draw; el._shown=()=>{ draw(); sync(); }; return el; };
 
 /* ---------- post detail ---------- */
 SCREENS.post=(prm)=>{ const p=D.posts.find(x=>x.id===prm.id); const B=p?BD(p.b):BOARDS[0];
@@ -1481,9 +1485,9 @@ SCREENS.post=(prm)=>{ const p=D.posts.find(x=>x.id===prm.id); const B=p?BD(p.b):
     $('.cmts',body).onclick=async e=>{ const c=e.target.closest('.cmt'); if(!c) return; const cm=p.cm.find(x=>x.id===c.dataset.id);
       if(e.target.closest('.cl')){ D.cLikes[cm.id]=!D.cLikes[cm.id]; save(); const b=e.target.closest('.cl'); b.classList.toggle('on'); $('span',b).textContent=(cm.likes||0)+(D.cLikes[cm.id]?1:0)||''; anim(b,[{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:300,fill:'none'}); }
       if(e.target.closest('.rp-b')){ reply=author(cm.u).nick; $('.cmt-rp',bar).hidden=false; $('.cmt-rp span',bar).textContent=`${reply}님에게 답글 남기는 중`; ta.focus(); }
-      if(e.target.closest('.del-b')&&await dialog({title:'댓글을 삭제할까요?',ok:'삭제',danger:true})){ p.cm=p.cm.filter(x=>x.id!==cm.id); save(); draw(); toast('댓글을 삭제했어요'); } }; };
+      if(e.target.closest('.del-b')&&await dialog({title:'댓글을 삭제할까요?',ok:'삭제',danger:true})){ p.cm=p.cm.filter(x=>x.id!==cm.id); save(); CLX.delComment(p,cm); draw(); toast('댓글을 삭제했어요'); } }; };
   $('.cmt-rp button',bar).onclick=()=>{ reply=null; $('.cmt-rp',bar).hidden=true; };
-  sd.onclick=()=>{ const t=ta.value.trim(); if(!t) return; p.cm.push({id:p.id+'c'+uid(),u:'me',text:(reply?`@${reply} `:'')+t,at:Date.now(),likes:0}); save(); ta.value=''; grow(); reply=null; $('.cmt-rp',bar).hidden=true; draw(); setTimeout(()=>body.scrollTo({top:body.scrollHeight,behavior:'smooth'}),50); };
+  sd.onclick=()=>{ const t=ta.value.trim(); if(!t) return; if(needLogin('댓글을 남기려면')) return; const nc={id:p.id+'c'+uid(),u:'me',text:(reply?`@${reply} `:'')+t,at:Date.now(),likes:0}; p.cm.push(nc); save(); CLX.comment(p,nc); ta.value=''; grow(); reply=null; $('.cmt-rp',bar).hidden=true; draw(); setTimeout(()=>body.scrollTo({top:body.scrollHeight,behavior:'smooth'}),50); };
   $('.mr',el).onclick=()=>postMenu(p,k=>{ if(k==='del'||k==='hide') pop(); else draw(); });
   draw(); el._refresh=draw; if(prm.focus) setTimeout(()=>{ body.scrollTo({top:$('.cmts',body).offsetTop-20,behavior:'smooth'}); },380); return el; };
 
@@ -1510,12 +1514,14 @@ SCREENS.write=(prm)=>{ const ed=prm.edit?D.posts.find(x=>x.id===prm.edit):null; 
   const upd=()=>{ const t=W0.text.trim(); go.disabled=!(W0.b&&t.length>=5); $('.wr-cn',tools).textContent=`${W0.text.length} / 1000`; };
   $('.wt-ph',tools).onclick=async()=>{ if(W0.media.length>=4) return toast('사진은 네 장까지 올릴 수 있어요'); const ids=await importPhotos(pet()?pet().id:null); ids.slice(0,4-W0.media.length).forEach(id=>W0.media.push({t:'ph',id})); draw(); };
   $('.wt-pet',tools).onclick=()=>{ const P=pet(); if(!P) return toast('먼저 우리 아이를 등록해 주세요'); if(W0.media.length>=4) return toast('첨부는 네 개까지 할 수 있어요'); W0.media.push({t:'pet',look:P.look,name:P.name,bg:Math.floor(Math.random()*6)}); draw(); toast(`${P.name} 카드를 붙였어요`); };
-  go.onclick=()=>{ if(go.disabled) return; if(ed){ ed.b=W0.b; ed.text=W0.text.trim(); ed.media=W0.media; ed.edited=Date.now(); save(); toast('글을 수정했어요'); pop(); setTimeout(refreshTop,400); return; }
+  go.onclick=async()=>{ if(go.disabled) return; if(needLogin('이야기를 남기려면')) return;
+    if(CL.on&&!ed){ go.disabled=true; const t=toast('이야기를 올리는 중이에요…',0); const p=await CLX.newPost(W0); t.close(); go.disabled=false; if(!p) return; delete D.drafts.w; save(); NAV.stack.splice(NAV.stack.length-1,1)[0].el.remove(); push('post',{id:p.id}); toast('이야기를 남겼어요'); CF.b='all'; CF.sort='new'; return; }
+    if(ed){ ed.b=W0.b; ed.text=W0.text.trim(); ed.media=W0.media; ed.edited=Date.now(); save(); if(CL.on&&ed.srv) CLX.editPost(ed).then(()=>{ save(); refreshTop(); }); toast('글을 수정했어요'); pop(); setTimeout(refreshTop,400); return; }
     const p={id:'m'+uid(),u:'me',b:W0.b,at:Date.now(),text:W0.text.trim(),likes:0,media:W0.media,cm:[]}; D.posts.unshift(p); delete D.drafts.w; save();
     NAV.stack.splice(NAV.stack.length-1,1)[0].el.remove(); push('post',{id:p.id}); toast('이야기를 남겼어요'); CF.b='all'; CF.sort='new'; simulate(p); };
   if(dr){ setTimeout(async()=>{ if(await dialog({title:'임시 저장된 글이 있어요',msg:'이어서 작성할까요?',ok:'이어 쓰기',cancel:'새로 쓰기'})){ Object.assign(W0,dr); draw(); } else { delete D.drafts.w; save(); } },420); }
   draw(); setTimeout(()=>{ if(W0.b) $('.wr-ta',body).focus(); },450); return el; };
-function simulate(p){ const pick=()=>USERS[Math.floor(Math.random()*USERS.length)];
+function simulate(p){ if(CL.on) return; const pick=()=>USERS[Math.floor(Math.random()*USERS.length)];
   setTimeout(()=>{ p.likes+=1; save(); const u=pick(); notify('like',`${u.nick}님이 내 이야기에 꽃을 남겼어요`,{post:p.id}); refreshTop(); },6000);
   setTimeout(()=>{ const u=pick(); const L=AUTO_REPLY[p.b]||AUTO_REPLY.b0; p.cm.push({id:p.id+'c'+uid(),u:u.id,text:L[Math.floor(Math.random()*L.length)],at:Date.now(),likes:0}); p.likes+=2; save(); notify('comment',`${u.nick}님이 댓글을 남겼어요`,{post:p.id}); refreshTop(); },14000); }
 
@@ -1694,12 +1700,12 @@ SCREENS.set=()=>{ const {el,body}=scr({title:'우리 집',back:false,large:true,
         <button class="row add"><span class="ic">${IC.plus}</span><span class="tx"><b>아이 추가하기</b></span></button></div>
       <div class="sec-t">함께하기</div><div class="grp"><button class="row inv"><span class="ic">${IC.users}</span><span class="tx"><b>공동 보호자로 참여하기</b><small>초대 코드로 함께 기억해요</small></span>${IC.chev}</button></div>
       <div class="sec-t">앱 설정</div><div class="grp"><button class="row nt"><span class="ic">${IC.bell}</span><span class="tx"><b>알림 설정</b></span>${IC.chev}</button><button class="row tut-r"><span class="ic">${IC.sparkle}</span><span class="tx"><b>섬지기 안내 다시 보기</b><small>섬 곳곳을 다시 소개받아요</small></span>${IC.chev}</button><button class="row ins"><span class="ic">${IC.phone}</span><span class="tx"><b>앱으로 설치하기</b><small>홈 화면에 AFTER LIFE 추가</small></span>${IC.chev}</button></div>
-      <div class="sec-t">계정</div><div class="grp"><button class="row acc"><span class="ic">${IC.user}</span><span class="tx"><b>${D.authed?'로그아웃':'Google로 로그인하기'}</b><small>${D.authed?'기록은 이 기기에 그대로 남아요':'다른 기기에서도 기록을 이어 볼 수 있어요'}</small></span></button><button class="row rs"><span class="ic" style="color:var(--danger)">${IC.trash}</span><span class="tx"><b style="color:var(--danger)">모든 기록 지우기</b></span></button></div>
+      <div class="sec-t">계정</div><div class="grp"><button class="row acc"><span class="ic">${IC.user}</span><span class="tx"><b>${D.authed?'로그아웃':'Google로 로그인하기'}</b><small>${D.authed?(CL.user&&CL.user.email?esc(CL.user.email)+' · 기록이 계정에 저장돼요':'기록은 이 기기에 그대로 남아요'):'다른 기기에서도 기록을 이어 볼 수 있어요'}</small></span></button><button class="row rs"><span class="ic" style="color:var(--danger)">${IC.trash}</span><span class="tx"><b style="color:var(--danger)">모든 기록 지우기</b></span></button></div>
       <p class="st-ver">AFTER LIFE · 버전 3.0</p>`;
     $('.st-pf',body).onclick=()=>push('profile'); $$('.st-act button',body).forEach(b=>b.onclick=()=>push('myPosts',{seg:b.dataset.s}));
     $$('.pt',body).forEach(r=>r.onclick=()=>push('petInfo',{pet:D.pets[+r.dataset.i].id})); $('.add',body).onclick=()=>{ if(D.pets.length>=4) return toast('지금은 네 마리까지 함께할 수 있어요'); push('reg',{add:true}); };
     $('.inv',body).onclick=()=>push('invite'); $('.nt',body).onclick=()=>push('notiSet'); $('.ins',body).onclick=()=>push('install'); $('.tut-r',body).onclick=()=>{ NAV.tab='home'; replaceAll('home'); setTimeout(()=>tutorial(true),500); };
-    $('.acc',body).onclick=async()=>{ if(D.authed){ if(await dialog({title:'로그아웃할까요?',msg:'기록은 이 기기에 그대로 남아요.',ok:'로그아웃'})){ D.authed=false; save(); draw(); toast('로그아웃했어요'); } } else { toast('Google 계정에 연결하는 중…',900); await wait(900); D.authed=true; save(); draw(); toast('Google 계정으로 로그인했어요'); } };
+    $('.acc',body).onclick=async()=>{ if(CL.on){ if(cloudOn()){ if(await dialog({title:'로그아웃할까요?',msg:'기록은 계정에 안전하게 저장돼 있고, 이 기기에도 그대로 남아요.',ok:'로그아웃'})){ if(D._dirty) await pushUser(); await cloudLogout(); draw(); toast('로그아웃했어요'); } } else cloudLogin(); return; } if(D.authed){ if(await dialog({title:'로그아웃할까요?',msg:'기록은 이 기기에 그대로 남아요.',ok:'로그아웃'})){ D.authed=false; save(); draw(); toast('로그아웃했어요'); } } else { toast('Google 계정에 연결하는 중…',900); await wait(900); D.authed=true; save(); draw(); toast('Google 계정으로 로그인했어요'); } };
     $('.rs',body).onclick=async()=>{ if(await dialog({title:'모든 기록을 지울까요?',msg:'아이 정보, 사진, 감정 기록, 내가 쓴 글이\n이 기기에서 모두 사라지고 되돌릴 수 없어요.',ok:'모두 지우기',danger:true})){ try{ localStorage.removeItem(KEY); indexedDB.deleteDatabase('afterlife-v3'); }catch(e){} location.reload(); } }; };
   draw(); el._refresh=draw; el._shown=draw; return el; };
 SCREENS.profile=()=>{ const C=Object.assign(GP(),JSON.parse(JSON.stringify(D.me.av||{}))); const S0=JSON.stringify(C)+D.me.name; let T='basic';
@@ -1728,11 +1734,12 @@ SCREENS.petInfo=(prm)=>{ const {el,body}=scr({title:''}); const draw=()=>{ const
     body.innerHTML=`<div class="pi-hero"><div class="pi-pv">${petL(P.look)}</div><button class="pi-lk">${IC.sparkle}모습 꾸미기</button></div><div class="pad" style="text-align:center"><h2 class="h1">${esc(P.name)}</h2><p class="cap" style="margin-top:4px">${petSub(P)}</p></div>
       <div class="mo-st" style="margin-top:18px"><div><b>${P.met?dday(P.met).toLocaleString():'—'}</b><small>함께한 날</small></div><div><b>${cnt}</b><small>사진</small></div><div><b>${al}</b><small>앨범</small></div></div>
       <div class="sec-t">아이 정보<button class="ed">수정</button></div><div class="grp"><div class="row"><span class="tx"><b>동물</b></span><span class="v">${esc(ty)}${br?' · '+esc(br):''}</span></div><div class="row"><span class="tx"><b>처음 만난 날</b></span><span class="v">${fmtD(P.met)}</span></div><div class="row"><span class="tx"><b>지금</b></span><span class="v">${P.state==='star'?'무지개다리를 건넜어요':'곁에서 함께'}</span></div>${P.state==='star'?`<div class="row"><span class="tx"><b>별이 된 날</b></span><span class="v">${fmtD(P.starDate)}</span></div>`:''}</div>
-      <div class="sec-t">공동 보호자</div><div class="grp pad" style="padding:18px"><p class="p" style="font-size:14px">초대 코드를 받은 가족이나 친구가 ${esc(P.name)}의 정보와 사진, 앨범을 함께 볼 수 있어요. 감정 기록은 공유되지 않아요.</p><div class="pi-code"><b>${P.code}</b><button class="btn sm sec cp">${IC.copy}복사</button></div><button class="btn sh" style="margin-top:10px">${IC.share}초대 코드 보내기</button></div>
-      <div class="pad" style="margin-top:24px"><button class="btn ghost del" style="color:var(--danger)">${esc(P.name)} 정보 삭제하기</button></div><div style="height:30px"></div>`;
-    $('.pi-lk',body).onclick=()=>push('petLook',{pet:P.id}); $('.ed',body).onclick=()=>push('petEdit',{pet:P.id});
-    $('.cp',body).onclick=()=>copyText(P.code,'초대 코드를 복사했어요'); $('.sh',body).onclick=()=>shareText({title:'AFTER LIFE 초대',text:`AFTER LIFE에서 ${P.name}${J.eul(P.name)} 함께 기억해요. 우리 집 → 공동 보호자로 참여하기에서 초대 코드 ${P.code}를 입력해 주세요.`});
-    $('.del',body).onclick=async()=>{ if(await dialog({title:`${P.name} 정보를 삭제할까요?`,msg:'아이와 연결된 앨범도 함께 지워져요.\n사진은 저장소에 남아요.',ok:'삭제',danger:true})){ D.pets=D.pets.filter(x=>x!==P); D.albums=D.albums.filter(a=>a.pet!==P.id); D.cur=0; save(); toast('삭제했어요'); pop(); } }; };
+      ${P.owner?`<div class="sec-t">공동 보호자</div><div class="grp pad" style="padding:18px"><p class="p" style="font-size:14px">${esc(P.ownerNick||'보호자')}님이 초대해 함께 기억하는 아이예요. 아이 정보와 사진은 처음 등록한 보호자가 바꿀 수 있어요.${P.gone?'<br>지금은 초대가 끝나 새 소식을 받을 수 없어요.':''}</p></div>`:`<div class="sec-t">공동 보호자</div><div class="grp pad" style="padding:18px"><p class="p" style="font-size:14px">초대 코드를 받은 가족이나 친구가 ${esc(P.name)}의 정보와 사진, 앨범을 함께 볼 수 있어요. 감정 기록은 공유되지 않아요.</p><div class="pi-code"><b>${P.code}</b><button class="btn sm sec cp">${IC.copy}복사</button></div><button class="btn sh" style="margin-top:10px">${IC.share}초대 코드 보내기</button></div>`}
+      <div class="pad" style="margin-top:24px"><button class="btn ghost del" style="color:var(--danger)">${P.owner?'함께하기 그만두기':esc(P.name)+' 정보 삭제하기'}</button></div><div style="height:30px"></div>`;
+    if(P.owner){ $('.pi-lk',body).remove(); $('.ed',body).remove(); } else { $('.pi-lk',body).onclick=()=>push('petLook',{pet:P.id}); $('.ed',body).onclick=()=>push('petEdit',{pet:P.id}); }
+    if(P.owner) $('.del',body).onclick=async()=>{ if(await dialog({title:`${P.name}와 함께하기를 그만둘까요?`,msg:'함께 보던 사진과 앨범이 이 기기에서 사라져요.',ok:'그만두기',danger:true})){ if(cloudOn()) CL.sb.from('pet_members').delete().eq('code',P.code).eq('user_id',CL.user.id).then(()=>{}); D.pets=D.pets.filter(x=>x!==P); D.photos=D.photos.filter(x=>!(x.owner&&x.pet===P.id)); D.albums=D.albums.filter(a=>a.pet!==P.id); D.cur=0; save(); toast('함께하기를 그만뒀어요'); pop(); } };
+    if(!P.owner){ $('.cp',body).onclick=()=>copyText(P.code,'초대 코드를 복사했어요'); $('.sh',body).onclick=()=>shareText({title:'AFTER LIFE 초대',text:`AFTER LIFE에서 ${P.name}${J.eul(P.name)} 함께 기억해요. 우리 집 → 공동 보호자로 참여하기에서 초대 코드 ${P.code}를 입력해 주세요.`}); }
+    if(!P.owner) $('.del',body).onclick=async()=>{ if(await dialog({title:`${P.name} 정보를 삭제할까요?`,msg:'아이와 연결된 앨범도 함께 지워져요.\n사진은 저장소에 남아요.',ok:'삭제',danger:true})){ D.pets=D.pets.filter(x=>x!==P); D.albums=D.albums.filter(a=>a.pet!==P.id); D.cur=0; save(); toast('삭제했어요'); pop(); } }; };
   draw(); el._refresh=draw; el._shown=draw; return el; };
 SCREENS.petLook=(prm)=>{ const P=D.pets.find(p=>p.id===prm.pet); const L=JSON.parse(JSON.stringify(P.look)); const S0=JSON.stringify(L);
   const {el,body}=scr({title:`${P.name}의 모습`}); body.innerHTML='<div class="pad"></div>'; $('.pad',body).appendChild(charEditor(L,P.species,null));
@@ -1750,9 +1757,12 @@ SCREENS.petEdit=(prm)=>{ const P=D.pets.find(p=>p.id===prm.pet); const E={name:P
   draw(); return el; };
 SCREENS.invite=()=>{ const {el,body}=scr({title:'공동 보호자로 참여하기'}); const foot=h('<div class="foot"><button class="btn" disabled>초대 확인하기</button></div>'); el.appendChild(foot); const ok=$('.btn',foot);
   body.innerHTML=`<div class="pad"><h2 class="h1" style="margin-top:14px">초대 코드를<br>입력해 주세요</h2><p class="p" style="margin-top:10px">아이를 등록한 보호자에게 받은 코드예요.</p><label class="fld" style="margin-top:28px"><input class="in cd" maxlength="7" placeholder="AL-0000" autocapitalize="characters" autocomplete="off" style="text-align:center;font:700 22px var(--sans);letter-spacing:3px;height:64px"></label><p class="hint"><span class="er"></span></p>
-    <div class="info-b">${IC.info}<span>함께 보는 것 · 아이 정보, 사진, 앨범<br>나에게만 보이는 것 · 마음의 날씨, 감정 기록</span></div><p class="cap" style="margin-top:14px;text-align:center">체험용 코드: AL-BORI</p></div>`;
+    <div class="info-b">${IC.info}<span>함께 보는 것 · 아이 정보, 사진, 앨범<br>나에게만 보이는 것 · 마음의 날씨, 감정 기록</span></div>${CL.on?'':'<p class="cap" style="margin-top:14px;text-align:center">체험용 코드: AL-BORI</p>'}</div>`;
   const cd=$('.cd',body), er=$('.er',body); cd.oninput=()=>{ let v=cd.value.toUpperCase().replace(/[^A-Z0-9]/g,''); if(v.startsWith('AL')) v=v.slice(2); cd.value=v?('AL-'+v).slice(0,7):''; er.textContent=''; cd.classList.remove('bad'); ok.disabled=cd.value.length<7; };
+  const bad=m=>{ er.textContent=m; er.className='er err'; anim(cd,[{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300,fill:'none'}); };
   ok.onclick=async()=>{ const c=cd.value; if(D.pets.some(p=>p.code===c)){ er.textContent='이미 함께하고 있는 아이의 코드예요'; er.className='er err'; return; }
+    if(CL.on){ if(needLogin('공동 보호자로 참여하려면')) return; ok.disabled=true; const r=await cloudJoin(c); ok.disabled=false; if(r.err) return bad(r.err); const row=r.row;
+      if(await dialog({title:`${row.pet.name}${J.eul(row.pet.name)} 함께 기억할까요?`,msg:`${row.owner_nick||'보호자'}님이 ${row.pet.name}의 공동 보호자로 초대했어요.`,ok:'함께하기',cancel:'다음에'})){ const P=applyShared(row); save(); photoPull(); toast(`${P.name}의 공동 보호자가 되었어요`); pop(); } else { CL.sb.from('pet_members').delete().eq('code',row.code).eq('user_id',CL.user.id).then(()=>{}); } return; }
     if(c!=='AL-BORI'){ er.textContent='사용할 수 없는 코드예요. 코드를 다시 확인해 주세요'; er.className='er err'; anim(cd,[{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300,fill:'none'}); return; }
     const u=UD('u1'); if(await dialog({title:'보리를 함께 기억할까요?',msg:`${u.nick}님이 보리의 공동 보호자로 초대했어요.`,ok:'함께하기',cancel:'다음에'})){ D.pets.push({id:'pet'+uid(),name:'보리',species:'dog',etc:'',look:Object.assign({},u.pet.look),met:'2019-04-12',state:'with',starDate:null,code:'AL-BORI',created:Date.now(),shared:true}); save(); toast('보리의 공동 보호자가 되었어요'); pop(); } };
   setTimeout(()=>cd.focus(),420); return el; };
@@ -1838,7 +1848,8 @@ function aiFallback(prev){ const P=pet(), nm=P?P.name:'아이', star=P&&P.state=
   return {greeting:G[Math.floor(Math.random()*G.length)],insight:L.length?`최근 ${L.length}번의 기록 중 '${W[top].label}' 날이 가장 많았어요.`:'',todos:T.slice(0,3),src:'basic'}; }
 const aiKey=()=>JSON.stringify([TODAY(),D.moods,Object.entries(D.journal).map(([k,j])=>k+':'+j.updated)]).length+'|'+TODAY()+'|'+Object.keys(D.moods).length+'|'+Object.keys(D.journal).length+'|'+JSON.stringify(D.moods[TODAY()]||{})+'|'+Object.values(D.journal).reduce((a,j)=>Math.max(a,j.updated||0),0);
 async function aiRecs(force){ const key=aiKey(); if(!force&&D.ai&&D.ai.key===key) return D.ai.v; const prev=(D.ai&&D.ai.v&&D.ai.v.todos||[]).map(t=>t.title);
-  let v=null; if(SAMPLE){ const prompt=`당신은 반려동물과 함께하거나 떠나보낸 보호자의 마음을 돌보는 앱 'AFTER LIFE'의 섬지기입니다. 아래 기록(JSON)을 읽고 오늘 하루를 위한 짧은 쪽지를 만드세요.
+  let v=null; if(!SAMPLE&&typeof aiCloud==='function'){ v=await aiCloud(aiDigest(),prev); if(v){ v.todos=v.todos.filter(t=>AIACT[t.action]).slice(0,3); v.src='ai'; if(v.todos.length<3) v=null; } }
+  if(!v&&SAMPLE){ const prompt=`당신은 반려동물과 함께하거나 떠나보낸 보호자의 마음을 돌보는 앱 'AFTER LIFE'의 섬지기입니다. 아래 기록(JSON)을 읽고 오늘 하루를 위한 짧은 쪽지를 만드세요.
 규칙: 한국어, 따뜻하고 담백한 존댓말. 진단·훈계·과장 금지. 슬픔을 서둘러 극복하라고 하지 말 것. 기록에 없는 사실을 지어내지 말 것.
 자해나 극단적인 생각의 신호가 보이면 todos 첫 항목을 action "help"로 하고 전문 상담 연결을 부드럽게 권할 것.
 todos는 정확히 3개, action은 journal|mood|album|play|comm|write|walk|rest|help 중 하나, title은 18자 이내의 구체적인 행동 문장.${prev.length?`\n이전에 추천한 것(${prev.join(', ')})과는 겹치지 않는 새로운 제안을 할 것.`:''}
@@ -1857,6 +1868,143 @@ function aiLoading(box){ box.innerHTML=`<div class="ai-hd"><span class="ai-kp"><
 async function renderAI(box,force){ aiLoading(box); const v=await aiRecs(force); if(!box.isConnected) return; fillAI(box,v,()=>renderAI(box,true)); }
 function aiSheet(){ const b=h('<div class="pad"><div class="ai-card in-sheet"></div></div>'); sheet({body:b}); renderAI($('.ai-card',b)); }
 
+/* =========================================================
+   클라우드 (Supabase) — 로그인 · 기록 동기화 · 사진 · 커뮤니티 · 공동 보호자 · AI
+   /api/config 가 없으면(미리보기 등) 전부 건너뛰고 지금처럼 기기 안에서만 동작해요.
+   ========================================================= */
+const CL={on:false,sb:null,user:null,ai:false,ready:null,quiet:0,pushT:0,pushing:false,sweeping:false,RU:{}};
+const cloudOn=()=>CL.on&&!!CL.user;
+const LOCAL_ONLY=['posts','likes','_dirty','_editAt','_syncAt','_loginFlow','_seenCm'];
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+const withTO=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+const isoNow=()=>new Date().toISOString();
+
+async function cloudInit(){
+  try{ const r=await withTO(fetch('/api/config',{cache:'no-store'}),2500); if(!r||!r.ok) return; const c=await r.json(); if(!c||!c.url||!c.key) return;
+    if(!window.supabase) await loadScript('/vendor/supabase.js');
+    CL.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'afterlife.auth'}});
+    CL.on=true; CL.ai=!!c.ai;
+    const g=await withTO(CL.sb.auth.getSession(),8000); CL.user=g&&g.data&&g.data.session?g.data.session.user:null;
+    if(/[?&](code|error|error_description)=/.test(location.search)){ const q=new URLSearchParams(location.search); if(q.get('error')) setTimeout(()=>toast('로그인을 완료하지 못했어요. 다시 시도해 주세요'),3400); history.replaceState(null,'',location.pathname+location.hash); }
+    CL.sb.auth.onAuthStateChange((ev,s)=>{ CL.user=s?s.user:null; if(ev==='SIGNED_OUT'){ D.authed=false; save(); } });
+  }catch(e){ console.warn('[cloud] off',e); CL.on=false; }
+}
+
+/* ---------- 로그인 ---------- */
+async function cloudLogin(){ if(!CL.on) return false; D._loginFlow=1; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){}
+  const {error}=await CL.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+  if(error){ delete D._loginFlow; save(); toast('구글 로그인을 시작하지 못했어요'); return false; } return true; }
+async function cloudLogout(){ if(!CL.on) return; try{ await CL.sb.auth.signOut(); }catch(e){} CL.user=null; D.authed=false; save(); }
+function needLogin(why){ if(!CL.on||CL.user) return false;
+  dialog({title:'로그인이 필요해요',msg:(why||'커뮤니티에 함께하려면')+' 구글 계정으로 로그인해 주세요.\n지금까지의 기록은 그대로 이어져요.',ok:'구글로 로그인',cancel:'다음에'}).then(ok=>{ if(ok) cloudLogin(); }); return true; }
+
+/* ---------- 개인 기록 동기화 ---------- */
+function docOf(){ const o={}; for(const k in D){ if(!LOCAL_ONLY.includes(k)) o[k]=D[k]; } return o; }
+function cloudDirty(){ if(CL.quiet||!cloudOn()) return; D._dirty=true; D._editAt=Date.now(); clearTimeout(CL.pushT); CL.pushT=setTimeout(pushUser,2500); }
+function adopt(data,at){ const keep={posts:D.posts,likes:D.likes,_seenCm:D._seenCm}; CL.quiet++; D=Object.assign(freshDB(),data,keep); D._syncAt=at; D._dirty=false; D.authed=true; localStorage.setItem(KEY,JSON.stringify(D)); CL.quiet--; }
+async function pushUser(){ if(!cloudOn()||CL.pushing) return; CL.pushing=true; clearTimeout(CL.pushT);
+  try{ const at=isoNow(); const {error}=await CL.sb.from('user_data').upsert({user_id:CL.user.id,data:docOf(),updated_at:at},{onConflict:'user_id'});
+    if(!error){ CL.quiet++; D._syncAt=new Date(at).getTime(); D._dirty=false; save(); CL.quiet--; }
+    const P=D.pets.find(p=>!p.shared); await CL.sb.from('profiles').upsert({id:CL.user.id,nick:(D.me.name||'보호자').slice(0,20),av:D.me.av,pet:P?{name:P.name,look:P.look,species:P.species}:null,updated_at:at},{onConflict:'id'});
+    publishShared(); photoSweep();
+  }catch(e){ console.warn('[cloud] push',e); } CL.pushing=false; }
+/* 로그인 직후·앱으로 돌아올 때: 서버 기록과 맞추기 */
+async function pullUser(){ if(!cloudOn()) return 'off';
+  const {data,error}=await CL.sb.from('user_data').select('data,updated_at').eq('user_id',CL.user.id).maybeSingle(); if(error) return 'err';
+  if(!data){ if(D.onboarded) await pushUser(); return 'pushed'; }
+  const st=new Date(data.updated_at).getTime(); if(st<=(D._syncAt||0)){ if(D._dirty) pushUser(); return 'same'; }
+  if(!D.onboarded||!D.pets.length){ adopt(data.data,st); return 'adopted'; }
+  if(D._loginFlow&&!D._syncAt){ CL.conflict={data:data.data,at:st}; return 'conflict'; }  // 로그인 없이 쓰던 기록 + 이미 있는 계정
+  if(D._dirty&&(D._editAt||0)>st){ pushUser(); return 'pushed'; }
+  adopt(data.data,st); return 'adopted'; }
+async function resolveConflict(){ const c=CL.conflict; if(!c) return; CL.conflict=null;
+  const useServer=await dialog({title:'이 계정에 이미 기록이 있어요',msg:'계정에 저장된 기록을 불러올까요?\n‘이 기기 기록 유지’를 고르면 계정 기록이 이 기기의 기록으로 바뀌어요.',ok:'계정 기록 불러오기',cancel:'이 기기 기록 유지'});
+  if(useServer){ adopt(c.data,c.at); NAV.tab='home'; replaceAll('home'); photoPull(); toast('계정의 기록을 불러왔어요'); } else { D._syncAt=c.at; D._dirty=true; pushUser(); toast('이 기기의 기록을 계정에 저장했어요'); } }
+/* 부팅 시 실행: 로그인 상태 확인 → 기록 맞추기 → 공동 보호자 · 사진 · 커뮤니티 */
+async function cloudBoot(){ await cloudInit(); if(!CL.on) return;
+  D.posts=(D.posts||[]).filter(p=>p.srv);
+  if(CL.user){ D.authed=true; try{ await withTO(pullUser(),6000); }catch(e){} refreshShared(); photoPull(); photoSweep(); }
+  else if(D.authed){ D.authed=false; }
+  CL.quiet++; save(); CL.quiet--; feedFetch();
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&cloudOn()){ pullUser().then(r=>{ if(r==='adopted') refreshTop(); }); refreshShared(); } else if(document.visibilityState==='hidden'&&cloudOn()&&D._dirty){ pushUser(); } }); }
+
+/* ---------- 사진 ---------- */
+function dataToBlob(d){ const [h0,b64]=d.split(','); const mt=(h0.match(/data:([^;]+)/)||[])[1]||'image/jpeg'; const bin=atob(b64); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:mt}); }
+function blobToData(b){ return new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.onerror=()=>r(null); f.readAsDataURL(b); }); }
+async function photoSweep(){ if(!cloudOn()||CL.sweeping) return; CL.sweeping=true; let n=0;
+  try{ for(const p of D.photos){ if(p.up||p.owner||!PH[p.id]) continue; const {error}=await CL.sb.storage.from('photos').upload(`${CL.user.id}/${p.id}.jpg`,dataToBlob(PH[p.id]),{upsert:true,contentType:'image/jpeg'}); if(!error){ p.up=1; n++; } else break; } }catch(e){}
+  CL.sweeping=false; if(n){ save(); } }
+async function photoPull(){ if(!cloudOn()) return; let n=0;
+  for(const p of D.photos){ if(PH[p.id]) continue; try{ const {data}=await CL.sb.storage.from('photos').download(`${p.owner||CL.user.id}/${p.id}.jpg`); if(!data) continue; const d=await blobToData(data); if(d){ PH[p.id]=d; idbPut(p.id,d); n++; } }catch(e){} }
+  if(n) refreshTop(); }
+function cloudDelPhoto(id){ if(!cloudOn()) return; CL.sb.storage.from('photos').remove([`${CL.user.id}/${id}.jpg`]).catch(()=>{}); }
+
+/* ---------- 공동 보호자 ---------- */
+async function publishShared(){ if(!cloudOn()) return; const mine=D.pets.filter(p=>!p.shared&&p.code);
+  for(const P of mine){ const row={code:P.code,owner:CL.user.id,pet:{id:P.id,name:P.name,species:P.species,etc:P.etc||'',look:P.look,met:P.met,state:P.state,starDate:P.starDate||null},
+      photos:D.photos.filter(x=>x.pet===P.id&&x.up&&!x.owner).map(x=>({id:x.id,at:x.at,cap:x.cap||''})),albums:D.albums.filter(a=>a.pet===P.id),updated_at:isoNow()};
+    const {error}=await CL.sb.from('shared_pets').upsert(row,{onConflict:'code'});
+    if(error&&/row-level|duplicate|violates/i.test(error.message||'')){ P.code=newCode(); save(); } }
+  const codes=mine.map(p=>p.code); let q=CL.sb.from('shared_pets').delete().eq('owner',CL.user.id); if(codes.length) q=q.not('code','in',`(${codes.map(c=>`"${c}"`).join(',')})`); await q; }
+function newCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return 'AL-'+s; }
+function applyShared(r){ const sp=r.pet; let P=D.pets.find(p=>p.code===r.code&&p.shared);
+  if(!P){ P={id:sp.id||('pet'+uid()),created:Date.now()}; D.pets.push(P); }
+  Object.assign(P,{name:sp.name,species:sp.species,etc:sp.etc||'',look:sp.look,met:sp.met,state:sp.state,starDate:sp.starDate,code:r.code,shared:true,owner:r.owner,ownerNick:r.owner_nick||P.ownerNick||''});
+  const have=new Set(D.photos.map(x=>x.id)); (r.photos||[]).forEach(x=>{ if(!have.has(x.id)) D.photos.push({id:x.id,pet:P.id,at:x.at,added:Date.now(),cap:x.cap||'',owner:r.owner}); });
+  const ids=new Set((r.photos||[]).map(x=>x.id)); D.photos=D.photos.filter(x=>!(x.owner===r.owner&&x.pet===P.id&&!ids.has(x.id)));
+  D.albums=D.albums.filter(a=>!(a.pet===P.id&&a.shared)).concat((r.albums||[]).map(a=>Object.assign({},a,{pet:P.id,shared:true}))); return P; }
+async function refreshShared(){ if(!cloudOn()) return; const codes=D.pets.filter(p=>p.shared&&p.owner).map(p=>p.code); if(!codes.length) return;
+  const {data}=await CL.sb.from('shared_pets').select('*').in('code',codes); if(!data) return;
+  const live=new Set(data.map(r=>r.code)); data.forEach(applyShared);
+  D.pets.filter(p=>p.shared&&p.owner&&!live.has(p.code)).forEach(p=>{ p.gone=true; });
+  save(); photoPull(); }
+async function cloudJoin(code){ const {data,error}=await CL.sb.rpc('join_pet',{p_code:code});
+  if(error){ const m=error.message||''; return {err:/not_found/.test(m)?'사용할 수 없는 코드예요. 코드를 다시 확인해 주세요':/own_pet/.test(m)?'내가 등록한 아이의 코드예요':'참여하지 못했어요. 잠시 후 다시 시도해 주세요'}; }
+  return {row:data}; }
+
+/* ---------- 커뮤니티 ---------- */
+const RUSER=id=>CL.RU[id];
+function srvPost(r,mine){ const me=CL.user&&r.user_id===CL.user.id; const liked=mine.has(r.id);
+  return {id:r.id,u:me?'me':r.user_id,b:r.board,at:new Date(r.created_at).getTime(),text:r.body,likes:Math.max(0,r.flower_count-(liked?1:0)),media:r.media||[],srv:1,edited:r.edited_at?new Date(r.edited_at).getTime():0,
+    cm:(r.comments||[]).sort((a,b)=>a.created_at<b.created_at?-1:1).map(c=>({id:c.id,u:CL.user&&c.user_id===CL.user.id?'me':c.user_id,text:c.body,at:new Date(c.created_at).getTime(),likes:0}))}; }
+async function loadProfiles(ids){ ids=[...new Set(ids)].filter(id=>id&&id!=='me'&&!CL.RU[id]); if(!ids.length) return;
+  const {data}=await CL.sb.from('profiles').select('id,nick,av,pet').in('id',ids); (data||[]).forEach(p=>{ CL.RU[p.id]={id:p.id,nick:p.nick||'보호자',av:p.av||'f0',pet:p.pet}; });
+  ids.forEach(id=>{ if(!CL.RU[id]) CL.RU[id]={id,nick:'보호자',av:'f0',pet:null}; }); }
+let _feedP=null;
+function feedFetch(){ if(!CL.on) return Promise.resolve(false); if(_feedP) return _feedP;
+  _feedP=(async()=>{ try{ const {data,error}=await CL.sb.from('posts').select('id,user_id,board,body,media,flower_count,comment_count,created_at,edited_at,comments(id,user_id,body,created_at)').order('created_at',{ascending:false}).limit(150);
+      if(error||!data) return false; let mine=new Set();
+      if(CL.user){ const f=await CL.sb.from('flowers').select('post_id').eq('user_id',CL.user.id); mine=new Set((f.data||[]).map(x=>x.post_id)); }
+      await loadProfiles(data.flatMap(r=>[r.user_id].concat((r.comments||[]).map(c=>c.user_id))));
+      const L=data.map(r=>srvPost(r,mine)); L.forEach(p=>{ if(mine.has(p.id)) D.likes[p.id]=true; else delete D.likes[p.id]; });
+      /* 내 글에 새로 달린 댓글 알림 */
+      const first=!D._seenCm; D._seenCm=D._seenCm||{};
+      L.filter(p=>p.u==='me').forEach(p=>{ const seen=D._seenCm[p.id]||0; const others=p.cm.filter(c=>c.u!=='me'); if(!first&&others.length>seen){ const c=others[others.length-1]; notify('comment',`${(CL.RU[c.u]||{}).nick||'보호자'}님이 댓글을 남겼어요`,{post:p.id},true); } D._seenCm[p.id]=others.length; });
+      CL.quiet++; D.posts=L; save(); CL.quiet--; return true; }catch(e){ console.warn('[cloud] feed',e); return false; } finally{ setTimeout(()=>{ _feedP=null; },1500); } })();
+  return _feedP; }
+async function uploadCommunity(m){ if(m.t!=='ph') return m; const d=PH[m.id]; if(!d) return null; const path=`${CL.user.id}/${m.id}.jpg`;
+  const {error}=await CL.sb.storage.from('community').upload(path,dataToBlob(d),{upsert:true,contentType:'image/jpeg'}); if(error) return null;
+  return {t:'img',url:CL.sb.storage.from('community').getPublicUrl(path).data.publicUrl}; }
+const CLX={
+  async newPost(W0){ const media=(await Promise.all(W0.media.map(uploadCommunity))).filter(Boolean);
+    const {data,error}=await CL.sb.from('posts').insert({board:W0.b,body:W0.text.trim(),media}).select('id,user_id,board,body,media,flower_count,comment_count,created_at,edited_at').single();
+    if(error){ toast('글을 올리지 못했어요. 잠시 후 다시 시도해 주세요'); return null; }
+    const p=srvPost(Object.assign(data,{comments:[]}),new Set()); D.posts.unshift(p); D._seenCm=D._seenCm||{}; D._seenCm[p.id]=0; save(); return p; },
+  async editPost(ed){ const media=(await Promise.all(ed.media.map(uploadCommunity))).filter(Boolean); ed.media=media;
+    const {error}=await CL.sb.from('posts').update({board:ed.b,body:ed.text,media,edited_at:isoNow()}).eq('id',ed.id); if(error) toast('수정 내용을 저장하지 못했어요'); },
+  delPost(p){ if(!p.srv) return; CL.sb.from('posts').delete().eq('id',p.id).then(({error})=>{ if(error) toast('글을 삭제하지 못했어요'); }); },
+  like(p){ if(!p.srv||!cloudOn()) return; const q=D.likes[p.id]?CL.sb.from('flowers').insert({post_id:p.id}):CL.sb.from('flowers').delete().eq('post_id',p.id).eq('user_id',CL.user.id); q.then(({error})=>{ if(error&&!/duplicate/i.test(error.message)) console.warn(error); }); },
+  async comment(p,c){ if(!p.srv) return; const {data,error}=await CL.sb.from('comments').insert({post_id:p.id,body:c.text.slice(0,300)}).select('id').single(); if(error){ p.cm=p.cm.filter(x=>x!==c); save(); toast('댓글을 남기지 못했어요'); refreshTop(); return; } c.id=data.id; save(); },
+  delComment(p,cm){ if(!p.srv) return; CL.sb.from('comments').delete().eq('id',cm.id).then(()=>{}); },
+  report(p,reason){ if(!p.srv||!cloudOn()) return; CL.sb.from('reports').insert({post_id:p.id,reason}).then(()=>{}); }
+};
+
+/* ---------- AI (서버 경유) ---------- */
+async function aiCloud(digest,prev){ if(!cloudOn()||!CL.ai) return null;
+  try{ const s=await CL.sb.auth.getSession(); const tk=s.data.session&&s.data.session.access_token; if(!tk) return null;
+    const r=await withTO(fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({digest,prev})}),15000);
+    if(!r||!r.ok) return null; const v=await r.json(); return v&&Array.isArray(v.todos)?v:null; }catch(e){ return null; } }
+
 /* ---------- boot ---------- */
 (async function(){ try{ if(OLD_KEYS.some(k=>localStorage.getItem(k))){ OLD_KEYS.forEach(k=>localStorage.removeItem(k)); await new Promise(r=>{ const q=indexedDB.deleteDatabase('afterlife-v3'); q.onsuccess=q.onerror=q.onblocked=()=>r(); }); } }catch(e){}
   D=load(); if(!D||D.v!==1){ D=freshDB(); }
@@ -1865,6 +2013,7 @@ function aiSheet(){ const b=h('<div class="pad"><div class="ai-card in-sheet"></
   if(!D.noti.length&&!D._welcomed){ D._welcomed=1; D.noti.push({id:uid(),type:'info',txt:'AFTER LIFE에 오신 걸 환영해요. 오늘의 마음부터 남겨 보세요.',at:Date.now(),read:false,go:{tab:'home'}}); }
   save(); await idb(); await idbAll(); buildTabbar();
   if(location.hash==='#reset'){ try{ localStorage.removeItem(KEY); }catch(e){} location.hash=''; location.reload(); return; }
+  CL.ready=cloudBoot().catch(()=>{});
   replaceAll('splash',null,false);
   /* daily prompt for mood */
   setInterval(()=>{ if(D.onboarded&&D.tutDone&&D.set.mood&&!D.moods[TODAY()]&&D.promptDay!==TODAY()&&NAV.tab==='home'&&NAV.stack.length===1&&!$('.sheet.on')){ D.promptDay=TODAY(); save(); setTimeout(()=>moodSheet(TODAY()),400); } },1500);

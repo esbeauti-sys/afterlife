@@ -89,20 +89,20 @@ const KEY='afterlife.v3.1'; const OLD_KEYS=['afterlife.v3'];
 let D=null;
 function freshDB(){ return {v:1,onboarded:false,authed:false,me:{name:'',av:null},pets:[],cur:0,photos:[],albums:[],moods:{},journal:{},posts:[],likes:{},saved:{},cLikes:{},hidden:{},noti:[],set:{mood:true,day:true,mem:true,comm:true},recent:[],drafts:{},promptDay:null,seedAt:Date.now()}; }
 function load(){ try{ const s=localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return null; }
-let _saveT=0; function save(){ clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },120); }
+let _saveT=0; function save(){ if(typeof cloudDirty==='function') cloudDirty(); clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },120); }
 const pet=()=>D.pets[D.cur]||D.pets[0]||null;
 
 /* ---------- photo storage (IndexedDB) ---------- */
 const PH={}; let IDB=null;
 function idb(){ return new Promise(res=>{ try{ const r=indexedDB.open('afterlife-v3',1); r.onupgradeneeded=()=>r.result.createObjectStore('ph'); r.onsuccess=()=>{ IDB=r.result; res(IDB); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); }
 function idbPut(k,v){ try{ if(!IDB) return; IDB.transaction('ph','readwrite').objectStore('ph').put(v,k); }catch(e){} }
-function idbDel(k){ try{ if(!IDB) return; IDB.transaction('ph','readwrite').objectStore('ph').delete(k); }catch(e){} }
+function idbDel(k){ if(typeof cloudDelPhoto==='function') cloudDelPhoto(k); try{ if(!IDB) return; IDB.transaction('ph','readwrite').objectStore('ph').delete(k); }catch(e){} }
 function idbAll(){ return new Promise(res=>{ try{ if(!IDB) return res(); const st=IDB.transaction('ph').objectStore('ph'); const rq=st.openCursor(); rq.onsuccess=()=>{ const c=rq.result; if(c){ PH[c.key]=c.value; c.continue(); } else res(); }; rq.onerror=()=>res(); }catch(e){ res(); } }); }
 function shrink(file,max=1080){ return new Promise(res=>{ const u=URL.createObjectURL(file); const im=new Image(); im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',.84)); }; im.onerror=()=>{ URL.revokeObjectURL(u); res(null); }; im.src=u; }); }
 function pickFiles(multi=true){ return new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.multiple=multi; i.style.display='none'; document.body.appendChild(i); i.onchange=()=>{ res([...i.files]); i.remove(); }; i.addEventListener('cancel',()=>{ res([]); i.remove(); }); i.click(); }); }
 async function importPhotos(petId,multi=true){ const fs=await pickFiles(multi); if(!fs.length) return []; const t=toast(`사진 ${fs.length}장을 불러오는 중이에요…`,0); const ids=[];
   for(const f of fs){ const d=await shrink(f); if(!d) continue; const id='p'+uid(); PH[id]=d; idbPut(id,d); D.photos.push({id,pet:petId,at:new Date(f.lastModified||Date.now()).toISOString(),added:Date.now(),cap:''}); ids.push(id); }
-  t.close(); save(); if(ids.length) toast(`사진 ${ids.length}장을 불러왔어요`); return ids; }
+  t.close(); save(); if(ids.length) toast(`사진 ${ids.length}장을 불러왔어요`); if(ids.length&&typeof photoSweep==='function') setTimeout(photoSweep,800); return ids; }
 const phSrc=id=>PH[id]||'';
 
 /* ---------- frame fit ---------- */

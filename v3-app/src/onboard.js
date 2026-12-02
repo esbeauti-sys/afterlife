@@ -31,7 +31,11 @@ function charEditor(look,species,onChange){
 
 /* ---------- splash ---------- */
 SCREENS.splash=()=>{ const el=h(`<section class="splash" data-chrome="#F6E5DE"><div class="sp-img"></div><div class="sp-veil"></div><p class="sp-tag">우리 아이와 함께한 시간이 머무는 섬</p></section>`);
-  let gone=false; const next=()=>{ if(gone) return; gone=true; if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); } else replaceAll('intro'); };
+  let gone=false; const next=async()=>{ if(gone) return; gone=true; await withTO(CL.ready||Promise.resolve(),4500);
+    const lf=D._loginFlow; if(lf){ delete D._loginFlow; save(); }
+    if(D.onboarded) { NAV.tab='home'; replaceAll('home'); if(!D.tutDone) setTimeout(()=>tutorial(),900); if(CL.conflict) setTimeout(resolveConflict,700); else if(lf&&cloudOn()) setTimeout(()=>toast('구글 계정으로 로그인했어요'),600); }
+    else if(lf&&cloudOn()){ replaceAll('login'); setTimeout(()=>push('reg',{}),60); }
+    else replaceAll('intro'); };
   el.onclick=next; setTimeout(next,2900); return el; };
 
 /* ---------- intro pager ---------- */
@@ -50,7 +54,7 @@ SCREENS.intro=()=>{ const S3=[
 SCREENS.login=()=>{ const el=h(`<section class="login"><img class="lg-logo fu" src="img/logo.png" alt="AFTER LIFE"><p class="lg-tag fu" style="animation-delay:.1s">함께한 시간은 사라지지 않고<br>이 섬에 머물러요.</p><div class="lg-art fu" style="animation-delay:.2s"></div>
     <div class="lg-foot"><button class="btn white g">${'<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>'}Google로 시작하기</button>
     <button class="btn ghost nl">로그인 없이 시작하기</button><p class="lg-terms">시작하면 서비스 이용약관과 개인정보 처리방침에 동의하게 돼요.</p></div></section>`);
-  $('.g',el).onclick=async()=>{ const b=$('.g',el); b.disabled=true; b.lastChild.textContent=' 연결하는 중…'; await wait(700); D.authed=true; save(); push('reg'); b.disabled=false; b.lastChild.textContent='Google로 시작하기'; };
+  $('.g',el).onclick=async()=>{ const b=$('.g',el); if(CL.on){ if(CL.user){ D.authed=true; save(); push('reg'); return; } b.disabled=true; b.lastChild.textContent=' 연결하는 중…'; if(!await cloudLogin()){ b.disabled=false; b.lastChild.textContent='Google로 시작하기'; } return; } b.disabled=true; b.lastChild.textContent=' 연결하는 중…'; await wait(700); D.authed=true; save(); push('reg'); b.disabled=false; b.lastChild.textContent='Google로 시작하기'; };
   $('.nl',el).onclick=()=>{ D.authed=false; save(); push('reg'); }; return el; };
 
 /* ---------- registration (4 steps) ---------- */
@@ -83,7 +87,7 @@ SCREENS.reg=(p)=>{ const edit=!!p.add; const R={name:'',species:'dog',etc:'',met
     if(old){ if(dir===0) old.remove(); else { anim(old,[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-40*dir}px)`}],{duration:220}).then(()=>old.remove()); anim(box,[{opacity:0,transform:`translateX(${40*dir}px)`},{opacity:1,transform:'none'}],{duration:340,delay:120}); } }
     sync(); if(step===1&&dir!==0) setTimeout(()=>{ const n=$('.nm',box); n&&!R.name&&n.focus(); },420); };
   nx.onclick=()=>{ if(!valid()) return; if(step<4){ step++; draw(1); return; }
-    const P={id:'pet'+uid(),name:R.name.trim(),species:R.species,etc:R.etc.trim(),look:Object.assign({},R.look,{halo:R.state==='star'?1:0}),met:R.metUnknown?null:R.met,state:R.state,starDate:R.state==='star'?(R.starDate||null):null,code:'AL-'+Math.random().toString(36).slice(2,6).toUpperCase(),created:Date.now()};
+    const P={id:'pet'+uid(),name:R.name.trim(),species:R.species,etc:R.etc.trim(),look:Object.assign({},R.look,{halo:R.state==='star'?1:0}),met:R.metUnknown?null:R.met,state:R.state,starDate:R.state==='star'?(R.starDate||null):null,code:newCode(),_c:'AL-'+Math.random().toString(36).slice(2,6).toUpperCase(),created:Date.now()};
     D.pets.push(P); D.cur=D.pets.length-1; save(); push('regPhotos',{pet:P.id,add:edit}); };
   draw(0); return el; };
 

@@ -32,7 +32,8 @@ function aiFallback(prev){ const P=pet(), nm=P?P.name:'아이', star=P&&P.state=
   return {greeting:G[Math.floor(Math.random()*G.length)],insight:L.length?`최근 ${L.length}번의 기록 중 '${W[top].label}' 날이 가장 많았어요.`:'',todos:T.slice(0,3),src:'basic'}; }
 const aiKey=()=>JSON.stringify([TODAY(),D.moods,Object.entries(D.journal).map(([k,j])=>k+':'+j.updated)]).length+'|'+TODAY()+'|'+Object.keys(D.moods).length+'|'+Object.keys(D.journal).length+'|'+JSON.stringify(D.moods[TODAY()]||{})+'|'+Object.values(D.journal).reduce((a,j)=>Math.max(a,j.updated||0),0);
 async function aiRecs(force){ const key=aiKey(); if(!force&&D.ai&&D.ai.key===key) return D.ai.v; const prev=(D.ai&&D.ai.v&&D.ai.v.todos||[]).map(t=>t.title);
-  let v=null; if(SAMPLE){ const prompt=`당신은 반려동물과 함께하거나 떠나보낸 보호자의 마음을 돌보는 앱 'AFTER LIFE'의 섬지기입니다. 아래 기록(JSON)을 읽고 오늘 하루를 위한 짧은 쪽지를 만드세요.
+  let v=null; if(!SAMPLE&&typeof aiCloud==='function'){ v=await aiCloud(aiDigest(),prev); if(v){ v.todos=v.todos.filter(t=>AIACT[t.action]).slice(0,3); v.src='ai'; if(v.todos.length<3) v=null; } }
+  if(!v&&SAMPLE){ const prompt=`당신은 반려동물과 함께하거나 떠나보낸 보호자의 마음을 돌보는 앱 'AFTER LIFE'의 섬지기입니다. 아래 기록(JSON)을 읽고 오늘 하루를 위한 짧은 쪽지를 만드세요.
 규칙: 한국어, 따뜻하고 담백한 존댓말. 진단·훈계·과장 금지. 슬픔을 서둘러 극복하라고 하지 말 것. 기록에 없는 사실을 지어내지 말 것.
 자해나 극단적인 생각의 신호가 보이면 todos 첫 항목을 action "help"로 하고 전문 상담 연결을 부드럽게 권할 것.
 todos는 정확히 3개, action은 journal|mood|album|play|comm|write|walk|rest|help 중 하나, title은 18자 이내의 구체적인 행동 문장.${prev.length?`\n이전에 추천한 것(${prev.join(', ')})과는 겹치지 않는 새로운 제안을 할 것.`:''}
