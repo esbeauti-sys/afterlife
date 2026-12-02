@@ -993,9 +993,9 @@ const TABI={
 /* ---------- weather / mood ---------- */
 const W={
   sun:{img:'img/sun.png',label:'평온해요',adj:'평온한',sky:'calm'},
-  cloud:{img:'img/cloud.png',label:'무덤덤해요',adj:'무덤덤한',sky:'base'},
-  rain:{img:'img/rain.png',label:'무기력해요',adj:'무기력한',sky:'base'},
-  moon:{img:'img/moon.png',label:'그리워요',adj:'그리운',sky:'night'},
+  cloud:{img:'img/cloud.png',label:'무덤덤해요',adj:'무덤덤한',sky:'flat'},
+  rain:{img:'img/rain.png',label:'무기력해요',adj:'무기력한',sky:'dull'},
+  moon:{img:'img/moon.png',label:'그리워요',adj:'그리운',sky:'miss'},
 };
 const WK=['sun','cloud','rain','moon'];
 
@@ -1274,7 +1274,7 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
   const P=pet(); const sky=skyOf(); const tm=D.moods[TODAY()];
   el.insertAdjacentHTML('afterbegin',`<div class="hm-sky" style="background-image:url(img/bg-${sky}.jpg)"></div><div class="hm-cl c1"></div><div class="hm-cl c2"></div>${tm&&tm.w==='rain'?'<div class="hm-rain"></div>':''}`);
   $('.hd',el).innerHTML=`<span style="width:42px"></span><img class="hm-logo" src="img/logo-s.png" alt="AFTER LIFE"><div class="sp"></div>${bellBtn()}`;
-  wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={calm:'#D5B3CF',day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
+  wireBell(el); if(sky==='night'||sky==='miss') el.classList.add('night'); el.dataset.chrome={calm:'#D5B3CF',miss:'#465991',dull:'#FEEDE4',flat:'#7DCDFF',day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
   const stageEl=h(`<div class="hm-stage">
     ${P&&P.met?`<div class="hm-dd">${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째</div>`:''}
     <div class="hm-sea"></div>
@@ -1352,7 +1352,7 @@ function homeLife(el,st,P,sky){
   $$('.hm-cl',el).forEach(c=>c.addEventListener('click',()=>{ anim(c,[{scale:1},{scale:'1.18 .86'},{scale:'.94 1.08'},{scale:1}],{duration:520,fill:'none'});
     for(let i=0;i<5;i++){ const d=h(`<i class="hm-drop"></i>`); d.style.left=rnd(20,90)+'%'; d.style.animationDelay=(i*.07)+'s'; c.appendChild(d); setTimeout(()=>d.remove(),1200); } }));
   /* 나비 · 반딧불 */
-  if(sky==='night'){ for(let i=0;i<7;i++){ const f=h('<button class="hm-ff" aria-label="반딧불"></button>'); f.style.left=rnd(40,360)+'px'; f.style.top=rnd(-60,110)+'px'; f.style.animationDuration=rnd(5,9)+'s,'+rnd(1.6,3)+'s'; f.style.animationDelay=-rnd(0,8)+'s,'+-rnd(0,3)+'s'; amb.appendChild(f);
+  if(sky==='night'||sky==='miss'){ for(let i=0;i<7;i++){ const f=h('<button class="hm-ff" aria-label="반딧불"></button>'); f.style.left=rnd(40,360)+'px'; f.style.top=rnd(-60,110)+'px'; f.style.animationDuration=rnd(5,9)+'s,'+rnd(1.6,3)+'s'; f.style.animationDelay=-rnd(0,8)+'s,'+-rnd(0,3)+'s'; amb.appendChild(f);
       f.onclick=()=>{ f.classList.add('pop'); setTimeout(()=>{ f.classList.remove('pop'); f.style.left=rnd(40,360)+'px'; f.style.top=rnd(-60,110)+'px'; },1600); }; } }
   else { const b=h(`<button class="hm-fly" aria-label="나비">${SV.fly}</button>`); amb.appendChild(b);
     b.onclick=()=>{ if(b._away) return; b._away=1; anim(b,[{transform:'none',opacity:1},{transform:'translate(160px,-260px) scale(.6)',opacity:0}],{duration:1400,easing:'cubic-bezier(.4,0,.6,1)'}).then(()=>setTimeout(()=>{ anim(b,[{transform:'translate(-200px,-200px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:1600}).then(()=>{ b._away=0; }); },7000)); }; }
