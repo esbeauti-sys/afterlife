@@ -992,7 +992,7 @@ const TABI={
 };
 /* ---------- weather / mood ---------- */
 const W={
-  sun:{img:'img/sun.png',label:'평온해요',adj:'평온한',sky:'day'},
+  sun:{img:'img/sun.png',label:'평온해요',adj:'평온한',sky:'calm'},
   cloud:{img:'img/cloud.png',label:'무덤덤해요',adj:'무덤덤한',sky:'base'},
   rain:{img:'img/rain.png',label:'무기력해요',adj:'무기력한',sky:'base'},
   moon:{img:'img/moon.png',label:'그리워요',adj:'그리운',sky:'night'},
@@ -1274,7 +1274,7 @@ SCREENS.home=()=>{ const {el,body}=scr({back:false,tab:true}); el.classList.add(
   const P=pet(); const sky=skyOf(); const tm=D.moods[TODAY()];
   el.insertAdjacentHTML('afterbegin',`<div class="hm-sky" style="background-image:url(img/bg-${sky}.jpg)"></div><div class="hm-cl c1"></div><div class="hm-cl c2"></div>${tm&&tm.w==='rain'?'<div class="hm-rain"></div>':''}`);
   $('.hd',el).innerHTML=`<span style="width:42px"></span><img class="hm-logo" src="img/logo-s.png" alt="AFTER LIFE"><div class="sp"></div>${bellBtn()}`;
-  wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
+  wireBell(el); if(sky==='night') el.classList.add('night'); el.dataset.chrome={calm:'#D5B3CF',day:'#8EC8F2',night:'#3E4C82',sunset:'#F7D2B6',base:'#F3E4DE'}[sky]||'#F3E4DE';
   const stageEl=h(`<div class="hm-stage">
     ${P&&P.met?`<div class="hm-dd">${esc(P.name)}${J.wa(P.name)} 함께한 지 <b>${dday(P.met).toLocaleString()}</b>일째</div>`:''}
     <div class="hm-sea"></div>
@@ -1891,7 +1891,7 @@ async function cloudInit(){
 }
 
 /* ---------- 로그인 ---------- */
-async function googleReady(){ try{ const r=await withTO(fetch(CL.url+'/auth/v1/settings',{headers:{apikey:CL.key}}),5000); if(!r||!r.ok) return true; const j=await r.json(); return !!(j.external&&j.external.google); }catch(e){ return true; } }
+async function googleReady(){ try{ const r=await withTO(fetch(CL.url+'/auth/v1/settings',{headers:{apikey:CL.key},cache:'no-store'}),5000); if(!r||!r.ok) return true; const j=await r.json(); return !!(j.external&&j.external.google); }catch(e){ return true; } }
 async function cloudLogin(){ if(!CL.on) return false; if(!await googleReady()){ toast('구글 로그인을 준비하고 있어요. 조금만 기다려 주세요'); return false; } D._loginFlow=1; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){}
   const {error}=await CL.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
   if(error){ delete D._loginFlow; save(); toast('구글 로그인을 시작하지 못했어요'); return false; } return true; }
