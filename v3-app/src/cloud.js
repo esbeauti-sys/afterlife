@@ -13,7 +13,7 @@ async function cloudInit(){
   try{ const r=await withTO(fetch('/api/config',{cache:'no-store'}),2500); if(!r||!r.ok) return; const c=await r.json(); if(!c||!c.url||!c.key) return;
     if(!window.supabase) await loadScript('/vendor/supabase.js');
     CL.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'afterlife.auth'}});
-    CL.on=true; CL.ai=!!c.ai;
+    CL.on=true; CL.ai=!!c.ai; CL.url=c.url; CL.key=c.key;
     const g=await withTO(CL.sb.auth.getSession(),8000); CL.user=g&&g.data&&g.data.session?g.data.session.user:null;
     if(/[?&](code|error|error_description)=/.test(location.search)){ const q=new URLSearchParams(location.search); if(q.get('error')) setTimeout(()=>toast('로그인을 완료하지 못했어요. 다시 시도해 주세요'),3400); history.replaceState(null,'',location.pathname+location.hash); }
     CL.sb.auth.onAuthStateChange((ev,s)=>{ CL.user=s?s.user:null; if(ev==='SIGNED_OUT'){ D.authed=false; save(); } });
@@ -21,7 +21,8 @@ async function cloudInit(){
 }
 
 /* ---------- 로그인 ---------- */
-async function cloudLogin(){ if(!CL.on) return false; D._loginFlow=1; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){}
+async function googleReady(){ try{ const r=await withTO(fetch(CL.url+'/auth/v1/settings',{headers:{apikey:CL.key}}),5000); if(!r||!r.ok) return true; const j=await r.json(); return !!(j.external&&j.external.google); }catch(e){ return true; } }
+async function cloudLogin(){ if(!CL.on) return false; if(!await googleReady()){ toast('구글 로그인을 준비하고 있어요. 조금만 기다려 주세요'); return false; } D._loginFlow=1; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){}
   const {error}=await CL.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
   if(error){ delete D._loginFlow; save(); toast('구글 로그인을 시작하지 못했어요'); return false; } return true; }
 async function cloudLogout(){ if(!CL.on) return; try{ await CL.sb.auth.signOut(); }catch(e){} CL.user=null; D.authed=false; save(); }
