@@ -1891,7 +1891,7 @@ async function cloudInit(){
 }
 
 /* ---------- 로그인 ---------- */
-async function googleReady(){ try{ const r=await withTO(fetch(CL.url+'/auth/v1/settings',{headers:{apikey:CL.key}}),5000); if(!r||!r.ok) return true; const j=await r.json(); return !!(j.external&&j.external.google); }catch(e){ return true; } }
+async function googleReady(){ try{ const r=await withTO(fetch(CL.url+'/auth/v1/settings',{headers:{apikey:CL.key},cache:'no-store'}),5000); if(!r||!r.ok) return true; const j=await r.json(); return !!(j.external&&j.external.google); }catch(e){ return true; } }
 async function cloudLogin(){ if(!CL.on) return false; if(!await googleReady()){ toast('구글 로그인을 준비하고 있어요. 조금만 기다려 주세요'); return false; } D._loginFlow=1; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){}
   const {error}=await CL.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
   if(error){ delete D._loginFlow; save(); toast('구글 로그인을 시작하지 못했어요'); return false; } return true; }
