@@ -21,7 +21,7 @@ function homeLife(el,st,P,sky){
   $$('.hm-cl',el).forEach(c=>c.addEventListener('click',()=>{ anim(c,[{scale:1},{scale:'1.18 .86'},{scale:'.94 1.08'},{scale:1}],{duration:520,fill:'none'});
     for(let i=0;i<5;i++){ const d=h(`<i class="hm-drop"></i>`); d.style.left=rnd(20,90)+'%'; d.style.animationDelay=(i*.07)+'s'; c.appendChild(d); setTimeout(()=>d.remove(),1200); } }));
   /* 나비 · 반딧불 */
-  if(sky==='night'){ for(let i=0;i<7;i++){ const f=h('<button class="hm-ff" aria-label="반딧불"></button>'); f.style.left=rnd(40,360)+'px'; f.style.top=rnd(-60,110)+'px'; f.style.animationDuration=rnd(5,9)+'s,'+rnd(1.6,3)+'s'; f.style.animationDelay=-rnd(0,8)+'s,'+-rnd(0,3)+'s'; amb.appendChild(f);
+  if(sky==='night'||sky==='miss'){ for(let i=0;i<7;i++){ const f=h('<button class="hm-ff" aria-label="반딧불"></button>'); f.style.left=rnd(40,360)+'px'; f.style.top=rnd(-60,110)+'px'; f.style.animationDuration=rnd(5,9)+'s,'+rnd(1.6,3)+'s'; f.style.animationDelay=-rnd(0,8)+'s,'+-rnd(0,3)+'s'; amb.appendChild(f);
       f.onclick=()=>{ f.classList.add('pop'); setTimeout(()=>{ f.classList.remove('pop'); f.style.left=rnd(40,360)+'px'; f.style.top=rnd(-60,110)+'px'; },1600); }; } }
   else { const b=h(`<button class="hm-fly" aria-label="나비">${SV.fly}</button>`); amb.appendChild(b);
     b.onclick=()=>{ if(b._away) return; b._away=1; anim(b,[{transform:'none',opacity:1},{transform:'translate(160px,-260px) scale(.6)',opacity:0}],{duration:1400,easing:'cubic-bezier(.4,0,.6,1)'}).then(()=>setTimeout(()=>{ anim(b,[{transform:'translate(-200px,-200px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:1600}).then(()=>{ b._away=0; }); },7000)); }; }

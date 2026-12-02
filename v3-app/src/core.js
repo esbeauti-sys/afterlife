@@ -73,9 +73,9 @@ const TABI={
 /* ---------- weather / mood ---------- */
 const W={
   sun:{img:'img/sun.png',label:'평온해요',adj:'평온한',sky:'calm'},
-  cloud:{img:'img/cloud.png',label:'무덤덤해요',adj:'무덤덤한',sky:'base'},
-  rain:{img:'img/rain.png',label:'무기력해요',adj:'무기력한',sky:'base'},
-  moon:{img:'img/moon.png',label:'그리워요',adj:'그리운',sky:'night'},
+  cloud:{img:'img/cloud.png',label:'무덤덤해요',adj:'무덤덤한',sky:'flat'},
+  rain:{img:'img/rain.png',label:'무기력해요',adj:'무기력한',sky:'dull'},
+  moon:{img:'img/moon.png',label:'그리워요',adj:'그리운',sky:'miss'},
 };
 const WK=['sun','cloud','rain','moon'];
 
