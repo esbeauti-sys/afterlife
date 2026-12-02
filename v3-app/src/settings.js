@@ -18,7 +18,7 @@ SCREENS.set=()=>{ const {el,body}=scr({title:'우리 집',back:false,large:true,
     $('.acc',body).onclick=async()=>{ if(CL.on){ if(cloudOn()){ if(await dialog({title:'로그아웃할까요?',msg:'기록은 계정에 안전하게 저장돼 있고, 이 기기에도 그대로 남아요.',ok:'로그아웃'})){ if(D._dirty) await pushUser(); await cloudLogout(); draw(); toast('로그아웃했어요'); } } else cloudLogin(); return; } if(D.authed){ if(await dialog({title:'로그아웃할까요?',msg:'기록은 이 기기에 그대로 남아요.',ok:'로그아웃'})){ D.authed=false; save(); draw(); toast('로그아웃했어요'); } } else { toast('Google 계정에 연결하는 중…',900); await wait(900); D.authed=true; save(); draw(); toast('Google 계정으로 로그인했어요'); } };
     $('.rs',body).onclick=async()=>{ if(await dialog({title:'모든 기록을 지울까요?',msg:'아이 정보, 사진, 감정 기록, 내가 쓴 글이\n이 기기에서 모두 사라지고 되돌릴 수 없어요.',ok:'모두 지우기',danger:true})){ try{ localStorage.removeItem(KEY); indexedDB.deleteDatabase('afterlife-v3'); }catch(e){} location.reload(); } }; };
   draw(); el._refresh=draw; el._shown=draw; return el; };
-SCREENS.profile=()=>{ const C=Object.assign(GP(),JSON.parse(JSON.stringify(D.me.av||{}))); const S0=JSON.stringify(C)+D.me.name; let T='basic';
+SCREENS.profile=()=>{ const C=normP(JSON.parse(JSON.stringify(D.me.av||{}))); const S0=JSON.stringify(C)+D.me.name; let T='basic';
   const {el,body}=scr({title:'내 프로필'}); const foot=h('<div class="foot"><button class="btn">저장하기</button></div>'); el.appendChild(foot);
   body.innerHTML=`<div class="pf-stage"><div class="pf-full"></div><span class="av xl pf-head"></span><button class="ce-dice pf-rd" aria-label="랜덤">${IC.dice}<span>랜덤</span></button></div>
     <div class="pad"><label class="fld" style="margin-top:18px"><span>닉네임</span><input class="in nk" maxlength="12" placeholder="커뮤니티에서 보일 이름이에요" value="${esc(D.me.name)}"></label></div>
@@ -28,14 +28,16 @@ SCREENS.profile=()=>{ const C=Object.assign(GP(),JSON.parse(JSON.stringify(D.me.
   const sw=(title,arr,key)=>`<p class="ce-lb">${title}</p><div class="ce-sw">${arr.map(c=>`<button class="${C[key]===c?'on':''}" data-k="${key}" data-c="${c}"><i style="background:${c}"></i></button>`).join('')}</div>`;
   const draw=()=>{ $('.pf-full',body).innerHTML=renderP(C); $('.pf-stage',body).style.background=`radial-gradient(circle at 50% 120%,${C.bg||'#FBE3D6'} 0,#FFFDFB 85%)`; const hd=$('.pf-head',body); hd.innerHTML=renderHead(C); hd.style.background=C.bg||'#FBE3D6';
     $('.pf-tabs',body).innerHTML=[['basic','기본'],['face','얼굴'],['hair','머리'],['cloth','옷'],['acc','소품']].map(([k,n])=>`<button data-t="${k}" class="${T===k?'on':''}">${n}</button>`).join('');
-    let H=''; if(T==='basic') H=opt('방향',[[false,'정면'],[true,'옆모습']],'side')+opt('키',[['short','작은 편'],['mid','보통'],['tall','큰 편']],'tall')+sw('피부색',SKIN,'skin')+sw('프로필 배경',AVBG,'bg');
-    if(T==='face') H=opt('표정',FACE,'face'); if(T==='hair') H=opt('머리 모양',HAIRS,'hair')+sw('머리 색',HAIRC,'hairC')+opt('모자',HATS,'hat');
-    if(T==='cloth') H=opt('옷',OUTFIT,'outfit')+sw('옷 색',CLOTH,'cloth')+opt('무늬',PAT,'pat'); if(T==='acc') H=opt('들고 있는 것',HOLD,'hold')+opt('목도리',[[true,'두르기'],[false,'안 함']],'scarf');
+    let H=''; if(T==='basic') H=sw('피부색',SKIN,'skin')+sw('프로필 배경',AVBG,'bg');
+    if(T==='face') H=opt('눈',EYES,'eye')+opt('눈썹',BROWS,'brow')+opt('코',NOSES,'nose')+opt('입',MOUTHS,'mouth')+opt('볼터치',[[true,'있음'],[false,'없음']],'blush')+opt('얼굴 특징',MARKS,'mark');
+    if(T==='hair') H=opt('뒷머리',BACKS,'back')+opt('앞머리',FRONTS,'front')+sw('머리 색',HAIRC,'hairC');
+    if(T==='cloth') H=opt('상의·원피스',TOPS,'top')+sw('상의 색',CLOTH,'topC')+opt('하의',BOTS,'bot')+sw('하의 색',CLOTH,'botC')+opt('신발',SHOES,'shoe')+sw('신발 색',SHOEC,'shoeC');
+    if(T==='acc') H=opt('모자',HATS,'hat')+sw('모자 색',ACCC,'hatC')+opt('안경',GLASSES,'glass')+opt('액세서리',ACCS,'acc')+sw('액세서리 색',ACCC,'accC');
     $('.pf-panel',body).innerHTML=H; };
   const bump=()=>anim($('.pf-full svg',body),[{transform:'scale(.95)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:300,fill:'none'});
   $('.pf-tabs',body).onclick=e=>{ const b=e.target.closest('button'); if(b){ T=b.dataset.t; draw(); } };
   $('.pf-panel',body).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k; if(b.dataset.c) C[k]=b.dataset.c; else { const v=b.dataset.v; C[k]=v==='true'?true:v==='false'?false:v; } draw(); bump(); };
-  $('.pf-rd',body).onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; Object.assign(C,{skin:r(SKIN),hair:r(HAIRS)[0],hairC:r(HAIRC),outfit:r(OUTFIT)[0],cloth:r(CLOTH),pat:r(PAT)[0],hat:r(HATS)[0],face:r(FACE)[0],hold:r(HOLD)[0],scarf:Math.random()<.3,side:Math.random()<.3,bg:r(AVBG)}); draw(); bump(); };
+  $('.pf-rd',body).onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; const top=r(TOPS)[0]; Object.assign(C,{skin:r(SKIN),back:r(BACKS)[0],front:r(FRONTS)[0],hairC:r(HAIRC),eye:r(EYES)[0],brow:r(BROWS)[0],nose:r(NOSES)[0],mouth:r(MOUTHS)[0],blush:Math.random()<.5,mark:Math.random()<.75?'none':r(MARKS)[0],top,topC:r(CLOTH),bot:['dress','pleat','overall'].includes(top)?'none':r(BOTS.slice(1))[0],botC:r(CLOTH),shoe:r(SHOES.slice(1))[0],shoeC:r(SHOEC),glass:Math.random()<.7?'none':r(GLASSES)[0],acc:Math.random()<.5?'none':r(ACCS)[0],accC:r(ACCC),hat:Math.random()<.6?'none':r(HATS)[0],hatC:r(ACCC),bg:r(AVBG)}); draw(); bump(); };
   $('.btn',foot).onclick=()=>{ const n=nk.value.trim(); if(!n){ nk.focus(); return toast('닉네임을 적어 주세요'); } D.me.name=n; D.me.av=C; save(); toast('프로필을 저장했어요'); pop(); setTimeout(refreshTop,380); };
   el._back=async()=>{ if(JSON.stringify(C)+nk.value.trim()===S0||await dialog({title:'바꾼 내용을 저장하지 않고 나갈까요?',ok:'나가기',cancel:'계속 꾸미기'})) pop(); };
   draw(); return el; };
